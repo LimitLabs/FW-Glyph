@@ -37,3 +37,5 @@ void FgcMode::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs
     outputs.triggerLAnalog = outputs.triggerLDigital ? 255 : 0;
     outputs.triggerRAnalog = outputs.triggerRDigital ? 255 : 0;
 }
+
+//woo
