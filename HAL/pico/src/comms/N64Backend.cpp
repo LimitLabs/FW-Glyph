@@ -23,19 +23,23 @@ CommunicationBackendId N64Backend::BackendId() {
     return COMMS_BACKEND_N64;
 }
 
-void N64Backend::SendReport() {
+void __no_inline_not_in_flash_func(N64Backend::SendReport()) {
     // Update slower inputs before we start waiting for poll.
     ScanInputs(InputScanSpeed::SLOW);
     ScanInputs(InputScanSpeed::MEDIUM);
 
     // Read inputs
-    _n64.WaitForPoll();
+    bool pollTime = true;
+    while(pollTime == true) {
+        ScanInputs(InputScanSpeed::FAST);
+        UpdateOutputs();
+        pollTime = _n64.WaitForPoll();
+    };
+    rp2040.idleOtherCore();
 
     // Update fast inputs in response to poll.
-    ScanInputs(InputScanSpeed::FAST);
 
     // Run gamemode logic.
-    UpdateOutputs();
 
     // Digital outputs
     _report.a = _outputs.a;
@@ -60,6 +64,7 @@ void N64Backend::SendReport() {
 
     // Send outputs to console.
     _n64.SendReport(&_report);
+    rp2040.resumeOtherCore();
 }
 
 int N64Backend::GetOffset() {
