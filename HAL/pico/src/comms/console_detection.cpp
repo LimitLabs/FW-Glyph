@@ -46,5 +46,8 @@ CommunicationBackendId detect_console(const Pinout &pinout) {
         result = COMMS_BACKEND_N64;
     }
 
+    detachInterrupt(pinout.nes_latch);
+    detachInterrupt(pinout.nes_clock);
+
     return result;
 }
