@@ -1,4 +1,6 @@
 #include "display/ConfigMenu.hpp"
+#include "display/ConfigMenuAssets/GlyphMenuBitmaps.h"
+#include "config/glyph-config/common/include/display/Font4x7Fixed.h"
 
 #include "core/Persistence.hpp"
 #include "core/config_utils.hpp"
@@ -82,24 +84,62 @@ void ConfigMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &displa
         _backends[0]->SetGameMode(nullptr);
     }
 
-    uint8_t font_width = instance->font_width;
-    uint8_t font_height = instance->font_height;
+    display.setFont(&Font4x7Fixed);
+    display.setTextWrap(false);
 
-    if (_highlighted_menu_item - _current_menu_offset > max_visible_lines - 1) {
-        _current_menu_offset++;
-    } else if (_highlighted_menu_item < _current_menu_offset) {
-        _current_menu_offset--;
-    }
-    uint8_t last_item_to_display =
-        min(_current_menu_page->items_count - _current_menu_offset, max_visible_lines + 1);
-    for (size_t i = 0; i < last_item_to_display; i++) {
-        if (i + _current_menu_offset == _highlighted_menu_item) {
-            display.setCursor(0, i * (font_height + padding));
-            display.print(highlight_string);
+    if(_current_menu_page == _top_level_page) {
+        display.drawBitmap(0, 0, bitmap_glyph_menu_base, 128, 64, 1);
+        uint8_t margin = 2;
+        uint8_t spacing = 2;
+        uint8_t small_icon_size = 10;
+        uint8_t large_icon_size = 28;
+        uint8_t y_location = 8;
+
+
+        uint8_t xVal = 0;
+        xVal += margin;
+        for (size_t i = 0; i < _current_menu_page->items_count; i++) {
+            if (i + _current_menu_offset == _highlighted_menu_item) {
+                display.drawBitmap(xVal, y_location, _current_menu_page->items[i + _current_menu_offset].largeIcon, 28, 28, 1);
+                xVal += spacing + large_icon_size;
+                display.setCursor(77, 54);
+                for(size_t j = 0; j < 20; j++) {
+                    if(_current_menu_page->items[i + _current_menu_offset].text[j] == '.') {
+                        display.setCursor(77, 64);
+                    } else {
+                        display.print(_current_menu_page->items[i + _current_menu_offset].text[j]);
+                    }
+                }
+            } else {
+                display.drawBitmap(xVal, y_location, _current_menu_page->items[i + _current_menu_offset].smallIcon, 10, 10, 1);
+                xVal += spacing + small_icon_size;
+            }
         }
-        display.setCursor(font_width + padding, i * (font_height + padding));
-        display.print(_current_menu_page->items[i + _current_menu_offset].text);
+
+    } else {
+        uint8_t font_width = instance->font_width;
+        uint8_t font_height = instance->font_height;
+
+        if (_highlighted_menu_item - _current_menu_offset > max_visible_lines - 1) {
+            _current_menu_offset++;
+        } else if (_highlighted_menu_item < _current_menu_offset) {
+            _current_menu_offset--;
+        }
+        uint8_t last_item_to_display =
+            min(_current_menu_page->items_count - _current_menu_offset, max_visible_lines + 1);
+        for (size_t i = 0; i < last_item_to_display; i++) {
+            if (i + _current_menu_offset == _highlighted_menu_item) {
+                display.setCursor(0, (i * (font_height + padding)) + 10);
+                display.print(highlight_string);
+            }
+            display.setCursor(font_width + padding, i * (font_height + padding));
+            display.print(_current_menu_page->items[i + _current_menu_offset].text);
+        }
     }
+
+
+
+
 }
 
 void ConfigMenu::ReturnToDashboard(IntegratedDisplay *instance) {

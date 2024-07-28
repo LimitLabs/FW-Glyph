@@ -21,6 +21,8 @@ typedef struct _MenuPage {
             uint8_t key
         ) = nullptr;
         struct _MenuPage *page = nullptr;
+        const unsigned char* smallIcon;
+        const unsigned char* largeIcon;
     } MenuItem;
 
     struct _MenuPage *parent = nullptr;

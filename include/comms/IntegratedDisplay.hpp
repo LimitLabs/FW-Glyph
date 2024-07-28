@@ -18,8 +18,8 @@ class IntegratedDisplay : public CommunicationBackend {
   public:
     static constexpr uint8_t controls_count = 4;
     static constexpr uint32_t button_cooldown_ms = 150;
-    static constexpr uint8_t font_width = 6;
-    static constexpr uint8_t font_height = 8;
+    static constexpr uint8_t font_width = 4;
+    static constexpr uint8_t font_height = 7;
     static constexpr uint8_t default_color = 1;
 
     IntegratedDisplay(

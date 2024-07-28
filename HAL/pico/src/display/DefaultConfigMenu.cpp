@@ -1,4 +1,5 @@
 #include "display/DefaultConfigMenu.hpp"
+#include "display/ConfigMenuAssets/GlyphMenuBitmaps.h"
 
 #include "core/Persistence.hpp"
 #include "core/config_utils.hpp"
@@ -98,17 +99,44 @@ DefaultConfigMenu::DefaultConfigMenu(
         {
             .text = "Profile",
             .page = &_gamemode_options_page,
+            .smallIcon = bitmap_gamemode_small,
+            .largeIcon = bitmap_gamemode_large,
         },
+        //TODO: need an icon for this lol
+        /*
         {
             .text = "USB Mode",
             .page = &_usb_backends_page,
         },
+        */
         {
-            .text = "SOCD Mode",
-            .page = &socd_page,
+            .text = "Config",
+            .action = [](
+                IntegratedDisplay *display_backend,
+                ConfigMenu *menu,
+                Config &config,
+                uint8_t key
+            ) {
+                //whatever
+            },
+            .smallIcon = bitmap_config_small,
+            .largeIcon = bitmap_config_large,
         },
         {
-            .text = "RGB Brightness",
+            .text = "Plate",
+            .action = [](
+                IntegratedDisplay *display_backend,
+                ConfigMenu *menu,
+                Config &config,
+                uint8_t key
+            ) {
+                //whatever
+            },
+            .smallIcon = bitmap_plate_small,
+            .largeIcon = bitmap_plate_large,
+        },
+        {
+            .text = "RGB.Brightness",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
@@ -117,9 +145,11 @@ DefaultConfigMenu::DefaultConfigMenu(
             ) {
                 display_backend->SetDisplayMode(DISPLAY_MODE_RGB_BRIGHTNESS);
             },
+            .smallIcon = bitmap_brightness_small,
+            .largeIcon = bitmap_brightness_large,
         },
         {
-            .text = "Input Viewer",
+            .text = "Input.Viewer",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
@@ -133,9 +163,11 @@ DefaultConfigMenu::DefaultConfigMenu(
                 }
                 display_backend->SetDisplayMode(DISPLAY_MODE_VIEWER);
             },
+            .smallIcon = bitmap_input_small,
+            .largeIcon = bitmap_input_large,
         },
         {
-            .text = "Save changes",
+            .text = "Save.changes",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
@@ -145,9 +177,11 @@ DefaultConfigMenu::DefaultConfigMenu(
                 persistence.SaveConfig(config);
                 reboot_firmware();
             },
+            .smallIcon = bitmap_save_small,
+            .largeIcon = bitmap_save_large,
         },
         {
-            .text = "Discard changes",
+            .text = "Discard.changes",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
@@ -156,9 +190,11 @@ DefaultConfigMenu::DefaultConfigMenu(
             ) {
                 reboot_firmware();
             },
+            .smallIcon = bitmap_reset_small,
+            .largeIcon = bitmap_reset_large,
         },
         {
-            .text = "Firmware update",
+            .text = "Manual FW.Update",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
@@ -166,7 +202,9 @@ DefaultConfigMenu::DefaultConfigMenu(
                 uint8_t key
             ) {
                 reboot_bootloader();
-            }
+            },
+            .smallIcon = bitmap_firmware_small,
+            .largeIcon = bitmap_firmware_large,
         }
     };
     // clang-format on
