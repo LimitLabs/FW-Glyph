@@ -46,7 +46,7 @@ jobs:
     - name: Check out config repo
       uses: actions/checkout@v4
       with:
-        path: config/device
+        path: config/glyph-config
 
     - name: Set up Python
       uses: actions/setup-python@v5
