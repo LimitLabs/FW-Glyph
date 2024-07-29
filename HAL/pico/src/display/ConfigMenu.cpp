@@ -132,7 +132,7 @@ void ConfigMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &displa
                 display.setCursor(0, (i * (font_height + padding)) + 10);
                 display.print(highlight_string);
             }
-            display.setCursor(font_width + padding, i * (font_height + padding));
+            display.setCursor(font_width + padding, (i * (font_height + padding)) + 10);
             display.print(_current_menu_page->items[i + _current_menu_offset].text);
         }
     }
