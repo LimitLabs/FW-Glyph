@@ -110,14 +110,32 @@ DefaultConfigMenu::DefaultConfigMenu(
         },
         */
         {
-            .text = "Config",
+            .text = "Configurator",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
                 Config &config,
                 uint8_t key
             ) {
+                display_backend->_clear_display();
+                Adafruit_GFX *display = &display_backend->_display;
+                display->fillScreen(0);
+                display->setCursor(2, 11);
+                display->print("Configurator Mode");
+
+                display->setCursor(2, 50);
+                display->print("Please visit [URL]");
+                display->setCursor(2, 61);
+                display->print("to connect");
                 //whatever
+
+                for(size_t i = 0; i < config.communication_backend_configs_count; i++) {
+                    if(config.communication_backend_configs[i].backend_id == COMMS_BACKEND_CONFIGURATOR) {
+                        watchdog_hw->scratch[0] = i + 1;
+                    }
+                }
+                display_backend->_update_display();
+                reboot_firmware();
             },
             .smallIcon = bitmap_config_small,
             .largeIcon = bitmap_config_large,
@@ -201,6 +219,20 @@ DefaultConfigMenu::DefaultConfigMenu(
                 Config &config,
                 uint8_t key
             ) {
+                display_backend->_clear_display();
+                Adafruit_GFX *display = &display_backend->_display;
+                display->setCursor(2, 11);
+                display->print("Manual Firmware Update (UF2)");
+
+                /*
+                display->setCursor(2, 50);
+                display->print("Please visit [URL]");
+                display->setCursor(2, 61);
+                display->print("to connect");
+                */
+
+                display_backend->_update_display();
+
                 reboot_bootloader();
             },
             .smallIcon = bitmap_firmware_small,

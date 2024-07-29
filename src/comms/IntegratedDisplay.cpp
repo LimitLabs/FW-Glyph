@@ -45,6 +45,10 @@ void IntegratedDisplay::SendReport() {
     HandleControls(active_mode);
 }
 
+void IntegratedDisplay::showSplashScreen(unsigned char* bmp) {
+    _display.drawBitmap(0, 0, bmp, 128, 64, 1);
+}
+
 void IntegratedDisplay::HandleControls(DisplayMode *active_mode) {
     if (!time_reached(_button_cooldown_end)) {
         return;

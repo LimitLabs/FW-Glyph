@@ -34,11 +34,12 @@ class IntegratedDisplay : public CommunicationBackend {
     ~IntegratedDisplay();
     virtual void SendReport();
     void SetDisplayMode(DisplayModeId display_mode);
-
-  protected:
-    Adafruit_GFX &_display;
+    void showSplashScreen(unsigned char* bmp);
     void (*_clear_display)();
     void (*_update_display)();
+    Adafruit_GFX &_display;
+
+  protected:
     const DisplayControls _controls;
     const Button _controls_array[controls_count];
     DisplayModeId _display_mode = DISPLAY_MODE_VIEWER;

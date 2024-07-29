@@ -119,6 +119,12 @@ void ConfigMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &displa
     } else {
         uint8_t font_width = instance->font_width;
         uint8_t font_height = instance->font_height;
+        uint8_t xOffset = 78;
+
+        display.drawBitmap(0, 0, bitmap_glyph_list_menu_base, 128, 64, 1);
+
+        display.setCursor(17, 24);
+        display.println("Set Profile");
 
         if (_highlighted_menu_item - _current_menu_offset > max_visible_lines - 1) {
             _current_menu_offset++;
@@ -128,12 +134,17 @@ void ConfigMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &displa
         uint8_t last_item_to_display =
             min(_current_menu_page->items_count - _current_menu_offset, max_visible_lines + 1);
         for (size_t i = 0; i < last_item_to_display; i++) {
-            if (i + _current_menu_offset == _highlighted_menu_item) {
-                display.setCursor(0, (i * (font_height + padding)) + 10);
+            bool highlighted = i + _current_menu_offset == _highlighted_menu_item;
+
+            if (highlighted) {
+                display.setCursor(xOffset, (i * (font_height + padding)) + 10);
                 display.print(highlight_string);
             }
-            display.setCursor(font_width + padding, (i * (font_height + padding)) + 10);
+            display.setCursor(xOffset + font_width + padding, (i * (font_height + padding)) + 10);
             display.print(_current_menu_page->items[i + _current_menu_offset].text);
+            if (highlighted) {
+                display.print(" <");
+            }
         }
     }
 
