@@ -76,7 +76,11 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
         */
         static absolute_time_t prevTime = get_absolute_time();
         absolute_time_t time = get_absolute_time();
-        absolute_time_t diff = absolute_time_diff_us(prevTime, time);
+        #ifdef NDEBUG
+            absolute_time_t diff = abs(absolute_time_diff_us(prevTime, time));
+        #else
+            int64_t diff = abs(absolute_time_diff_us(prevTime, time));
+        #endif
         prevTime = time;
         float interval = 0.1;
         //static uint8_t deltaHue = 0; 
@@ -130,7 +134,11 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
 
     CRGB _leds[led_count];
     uint32_t _button_colors[button_colors_count];
-    absolute_time_t _refresh_timeout = 0;
+    #ifdef NDEBUG
+        absolute_time_t _refresh_timeout = 0;
+    #else
+        absolute_time_t _refresh_timeout = {._private_us_since_boot = 0};
+    #endif
 };
 
 #endif

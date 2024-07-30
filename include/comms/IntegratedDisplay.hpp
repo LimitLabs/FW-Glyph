@@ -33,17 +33,23 @@ class IntegratedDisplay : public CommunicationBackend {
     );
     ~IntegratedDisplay();
     virtual void SendReport();
+    void ShowSplashScreen(unsigned char* bmp);
     void SetDisplayMode(DisplayModeId display_mode);
-    void showSplashScreen(unsigned char* bmp);
-    void (*_clear_display)();
-    void (*_update_display)();
+    void Clear();
+    void UpdateDisplay();
     Adafruit_GFX &_display;
 
   protected:
+    void (*_clear_display)();
+    void (*_update_display)();
     const DisplayControls _controls;
     const Button _controls_array[controls_count];
     DisplayModeId _display_mode = DISPLAY_MODE_VIEWER;
+    #ifdef NDEBUG
     absolute_time_t _button_cooldown_end = 0;
+    #else
+    absolute_time_t _button_cooldown_end = { ._private_us_since_boot = 0};
+    #endif
 
   private:
     DisplayMode **_display_modes;

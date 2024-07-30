@@ -45,7 +45,7 @@ void IntegratedDisplay::SendReport() {
     HandleControls(active_mode);
 }
 
-void IntegratedDisplay::showSplashScreen(unsigned char* bmp) {
+void IntegratedDisplay::ShowSplashScreen(unsigned char* bmp) {
     _display.drawBitmap(0, 0, bmp, 128, 64, 1);
 }
 
@@ -67,6 +67,15 @@ void IntegratedDisplay::HandleControls(DisplayMode *active_mode) {
 void IntegratedDisplay::SetDisplayMode(DisplayModeId display_mode) {
     _display_mode = display_mode;
 }
+
+void IntegratedDisplay::Clear() {
+    _clear_display();
+}
+
+void IntegratedDisplay::UpdateDisplay() {
+    _update_display();
+}
+
 
 DisplayMode *IntegratedDisplay::GetActiveDisplayMode() {
     for (size_t i = 0; i < _display_modes_count; i++) {

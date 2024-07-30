@@ -117,7 +117,7 @@ DefaultConfigMenu::DefaultConfigMenu(
                 Config &config,
                 uint8_t key
             ) {
-                display_backend->_clear_display();
+                display_backend->Clear();
                 Adafruit_GFX *display = &display_backend->_display;
                 display->fillScreen(0);
                 display->setCursor(2, 11);
@@ -134,7 +134,7 @@ DefaultConfigMenu::DefaultConfigMenu(
                         watchdog_hw->scratch[0] = i + 1;
                     }
                 }
-                display_backend->_update_display();
+                display_backend->UpdateDisplay();
                 reboot_firmware();
             },
             .smallIcon = bitmap_config_small,
@@ -219,7 +219,7 @@ DefaultConfigMenu::DefaultConfigMenu(
                 Config &config,
                 uint8_t key
             ) {
-                display_backend->_clear_display();
+                display_backend->Clear();
                 Adafruit_GFX *display = &display_backend->_display;
                 display->setCursor(2, 11);
                 display->print("Manual Firmware Update (UF2)");
@@ -231,7 +231,7 @@ DefaultConfigMenu::DefaultConfigMenu(
                 display->print("to connect");
                 */
 
-                display_backend->_update_display();
+                display_backend->UpdateDisplay();
 
                 reboot_bootloader();
             },
