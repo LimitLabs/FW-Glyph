@@ -3,6 +3,8 @@
 
 #include "core/CommunicationBackend.hpp"
 
+#include "rgb/ButtonLocations.h"
+
 #include <FastLED.h>
 #include <config.pb.h>
 #include <time.h>
@@ -47,24 +49,69 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
             return;
         }
         _config = &_rgb_configs[rgb_config_id - 1];
+        //_config = &RGB_Wave_Starter;
 
         // Build new mapping array to give O(n) lookup later.
+        /*
         for (size_t i = 0; i < _config->button_colors_count; i++) {
             ButtonToColorMapping mapping = _config->button_colors[i];
             _button_colors[max(0, mapping.button - 1)] = mapping.color;
         }
+        */
+        //rgb wave start
+        for (size_t i = 0; i < 37; i++) {
+            ButtonToColorMapping mapping = RGB_Wave_Starter[i];
+            _button_colors[max(0, mapping.button - 1)] = mapping.color;
+        }
+
     }
 
     virtual void SendReport() {
         // Use timeout to avoid refreshing too fast which results in FastLED library blocking.
+        /*
         if (!time_reached(_refresh_timeout)) {
             return;
         }
         _refresh_timeout = make_timeout_time_ms(refresh_interval_ms);
+        */
+        static absolute_time_t prevTime = get_absolute_time();
+        absolute_time_t time = get_absolute_time();
+        absolute_time_t diff = absolute_time_diff_us(prevTime, time);
+        prevTime = time;
+        float interval = 0.1;
+        //static uint8_t deltaHue = 0; 
+        uint8_t deltaHue = (diff/1000) * interval;
 
-        for (int i = 0; i < led_count; i++) {
-            Button button = this->_button_mappings[i];
-            _leds[i] = _config != nullptr ? _button_colors[max(0, button - 1)] : 0;
+        //hsv2rgb_rainbow
+        //rgb2hsv_approximate
+
+        //rainbow_color.hue += hue;
+
+
+        if(_config != nullptr) {
+            for (int i = 0; i < led_count; i++) {
+                Button button = this->_button_mappings[i];
+
+                uint8_t oldHue = rgb2hsv_approximate(_button_colors[max(0, button - 1)]).hue;
+                CRGB color;
+                color.setHue(oldHue + deltaHue);
+                uint32_t color_code = 0;
+                color_code |= (color.r << 16);
+                color_code |= (color.g << 8);
+                color_code |= color.b;
+                _button_colors[max(0, button - 1)] = color_code;
+
+                _leds[i] = color;
+                //_leds[i].setHue(hue); 
+                //_leds[i].setHue(rgb2hsv_approximate(_leds[i]).hue);
+                //_leds[i] = rainbow_color;
+            }
+        } else {
+            for (int i = 0; i < led_count; i++) {
+                Button button = this->_button_mappings[i];
+                _leds[i] = 0;
+            }
+
         }
         FastLED.setBrightness(_brightness);
         FastLED.show();
