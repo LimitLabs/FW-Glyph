@@ -51,8 +51,8 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
         _config = &_rgb_configs[rgb_config_id - 1];
 
         //RgbAnimationId id = _config->animation;
-        //RgbAnimationId id = RGB_ANIM_RAINBOW_XWAVE_LEFT;
-        RgbAnimationId id = RGB_ANIM_RAINBOW_SHIFT;
+        RgbAnimationId id = RGB_ANIM_RAINBOW_XWAVE_LEFT;
+        //RgbAnimationId id = RGB_ANIM_RAINBOW_SHIFT;
         //_config->animation = RGB_ANIM_RAINBOW_XWAVE_LEFT;
 
         switch(id) {
@@ -135,18 +135,22 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
             }
         } else if(id == RGB_ANIM_RAINBOW_XWAVE_LEFT) {
             for (int i = 0; i < led_count; i++) {
+                _ledsHSV[i].hue += deltaHue;
+            }
+            for (int i = 0; i < led_count; i++) {
                 Button button = this->_button_mappings[i];
-                _ledsHSV[max(0, button - 1)].hue += deltaHue;
+                //_ledsHSV[max(0, button - 1)].hue += deltaHue;
                 _leds[i] = _ledsHSV[max(0, button - 1)];
             }
         } else if(id == RGB_ANIM_RAINBOW_SHIFT) {
             for (int i = 0; i < led_count; i++) {
+                _ledsHSV[i].hue += deltaHue / 2;
+            }
+            for (int i = 0; i < led_count; i++) {
                 Button button = this->_button_mappings[i];
-                _ledsHSV[max(0, button - 1)].hue += deltaHue / 2;
                 _leds[i] = _ledsHSV[max(0, button - 1)];
             }
         } 
-
 
         FastLED.setBrightness(_brightness);
         FastLED.show();
