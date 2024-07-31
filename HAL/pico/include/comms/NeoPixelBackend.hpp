@@ -49,21 +49,41 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
             return;
         }
         _config = &_rgb_configs[rgb_config_id - 1];
-        //_config = &RGB_Wave_Starter;
 
-        // Build new mapping array to give O(n) lookup later.
-        /*
-        for (size_t i = 0; i < _config->button_colors_count; i++) {
-            ButtonToColorMapping mapping = _config->button_colors[i];
-            _button_colors[max(0, mapping.button - 1)] = mapping.color;
+        switch(_config) {
+            case RGB_ANIM_BREATHE:
+                //not a real thing yet lol
+                _config = nullptr;
+                return;
+            case RGB_ANIM_REACTIVE_SIMPLE:
+                //not a real thing yet lol
+                _config = nullptr;
+                return;
+            case RGB_ANIM_STATIC:
+                // Build new mapping array to give O(n) lookup later.
+                for (size_t i = 0; i < _config->button_colors_count; i++) {
+                    ButtonToColorMapping mapping = _config->button_colors[i];
+                    _button_colors[max(0, mapping.button - 1)] = mapping.color;
+                }
+                break;
+            case RGB_ANIM_RAINBOW_SHIFT:
+                //do nothing I guess
+                break;
+            case RGB_ANIM_RAINBOW_XWAVE_LEFT:
+                for (size_t i = 0; i < 37; i++) {
+                    ButtonToColorMappingHSV mapping = RGB_Wave_StarterHSV[i];
+                    _button_colors[max(0, mapping.button - 1)] = mapping.color;
+                }
+                break;
+            default:
+                _config = nullptr;
+                return;
         }
-        */
+        
+
         //rgb wave start
-        for (size_t i = 0; i < 37; i++) {
-            ButtonToColorMapping mapping = RGB_Wave_Starter[i];
-            _button_colors[max(0, mapping.button - 1)] = mapping.color;
-        }
-
+        /*
+        */
     }
 
     virtual void SendReport() {
@@ -83,40 +103,47 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
         #endif
         prevTime = time;
         float interval = 0.1;
-        //static uint8_t deltaHue = 0; 
         uint8_t deltaHue = (diff/1000) * interval;
 
-        //hsv2rgb_rainbow
-        //rgb2hsv_approximate
-
-        //rainbow_color.hue += hue;
-
-
-        if(_config != nullptr) {
-            for (int i = 0; i < led_count; i++) {
-                Button button = this->_button_mappings[i];
-
-                uint8_t oldHue = rgb2hsv_approximate(_button_colors[max(0, button - 1)]).hue;
-                CRGB color;
-                color.setHue(oldHue + deltaHue);
-                uint32_t color_code = 0;
-                color_code |= (color.r << 16);
-                color_code |= (color.g << 8);
-                color_code |= color.b;
-                _button_colors[max(0, button - 1)] = color_code;
-
-                _leds[i] = color;
-                //_leds[i].setHue(hue); 
-                //_leds[i].setHue(rgb2hsv_approximate(_leds[i]).hue);
-                //_leds[i] = rainbow_color;
-            }
-        } else {
+        if(_config == nullptr) {
             for (int i = 0; i < led_count; i++) {
                 Button button = this->_button_mappings[i];
                 _leds[i] = 0;
             }
-
+            FastLED.setBrightness(_brightness);
+            FastLED.show();
+            return;
         }
+
+        if(_config->animation == RGB_ANIM_STATIC) {
+            
+            for (int i = 0; i < led_count; i++) {
+                Button button = this->_button_mappings[i];
+                _leds[i] = _config != nullptr ? _button_colors[max(0, button - 1)] : 0;
+            }
+
+        } else if(_config->animation == RGB_ANIM_RAINBOW_XWAVE_LEFT) {
+            
+        }
+
+        for (int i = 0; i < led_count; i++) {
+            Button button = this->_button_mappings[i];
+
+            uint8_t oldHue = rgb2hsv_approximate(_button_colors[max(0, button - 1)]).hue;
+            CRGB color;
+            color.setHue(oldHue + deltaHue);
+            uint32_t color_code = 0;
+            color_code |= (color.r << 16);
+            color_code |= (color.g << 8);
+            color_code |= color.b;
+            _button_colors[max(0, button - 1)] = color_code;
+
+            _leds[i] = color;
+            //_leds[i].setHue(hue); 
+            //_leds[i].setHue(rgb2hsv_approximate(_leds[i]).hue);
+            //_leds[i] = rainbow_color;
+        }
+
         FastLED.setBrightness(_brightness);
         FastLED.show();
     }
@@ -133,6 +160,7 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
     const uint8_t &_brightness;
 
     CRGB _leds[led_count];
+    CHSV _ledsHSV[led_count];
     uint32_t _button_colors[button_colors_count];
     #ifdef NDEBUG
         absolute_time_t _refresh_timeout = 0;
