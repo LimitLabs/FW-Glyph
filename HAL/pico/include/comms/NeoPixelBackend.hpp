@@ -50,7 +50,11 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
         }
         _config = &_rgb_configs[rgb_config_id - 1];
 
-        switch(_config) {
+        //RgbAnimationId id = _config->animation;
+        RgbAnimationId id = RGB_ANIM_RAINBOW_XWAVE_LEFT;
+        //_config->animation = RGB_ANIM_RAINBOW_XWAVE_LEFT;
+
+        switch(id) {
             case RGB_ANIM_BREATHE:
                 //not a real thing yet lol
                 _config = nullptr;
@@ -70,10 +74,23 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
                 //do nothing I guess
                 break;
             case RGB_ANIM_RAINBOW_XWAVE_LEFT:
-                for (size_t i = 0; i < 37; i++) {
+                //for (size_t i = 0; i < button_colors_count; i++) {
+                for (size_t i = 0; i < 36; i++) {
                     ButtonToColorMappingHSV mapping = RGB_Wave_StarterHSV[i];
-                    _button_colors[max(0, mapping.button - 1)] = mapping.color;
+                    _ledsHSV[max(0, mapping.button - 1)] = mapping.color;
                 }
+                /*
+                for (size_t i = 0; i < led_count; i++) {
+                    ButtonToColorMappingHSV mapping = RGB_Wave_StarterHSV[i];
+                    //ButtonToColorMappingHSV mapping = RGB_Wave_StarterHSV[i];
+                    //mapping.color.h = 0;
+                    //_ledsHSV[i] = mapping.color;
+                    //ButtonToColorMappingHSV mapping = {};
+                    //CRGB c = mapping.color;
+                    //_button_colors[max(0, mapping.button - 1)] = //uint32_t(c);
+                    _ledsHSV[i] = RGB_Wave_StarterHSV[i];
+                }
+                */
                 break;
             default:
                 _config = nullptr;
@@ -115,33 +132,28 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
             return;
         }
 
-        if(_config->animation == RGB_ANIM_STATIC) {
-            
+        RgbAnimationId id = RGB_ANIM_RAINBOW_XWAVE_LEFT;
+
+        if(id == RGB_ANIM_STATIC) {
             for (int i = 0; i < led_count; i++) {
                 Button button = this->_button_mappings[i];
-                _leds[i] = _config != nullptr ? _button_colors[max(0, button - 1)] : 0;
+                _leds[i] = _button_colors[max(0, button - 1)];
             }
+        } else if(id == RGB_ANIM_RAINBOW_XWAVE_LEFT) {
+            for (int i = 0; i < led_count; i++) {
+                Button button = this->_button_mappings[i];
+                _leds[i] = _ledsHSV[max(0, button - 1)];
+                //if(button == BTN_UNSPECIFIED) continue;
 
-        } else if(_config->animation == RGB_ANIM_RAINBOW_XWAVE_LEFT) {
-            
-        }
+                //_button_colors[max(0, button - 1)] = color_code;
+                //_ledsHSV[i].hue += deltaHue;
+                //hsv2rgb_rainbow(_ledsHSV[i], _leds[i]);
 
-        for (int i = 0; i < led_count; i++) {
-            Button button = this->_button_mappings[i];
-
-            uint8_t oldHue = rgb2hsv_approximate(_button_colors[max(0, button - 1)]).hue;
-            CRGB color;
-            color.setHue(oldHue + deltaHue);
-            uint32_t color_code = 0;
-            color_code |= (color.r << 16);
-            color_code |= (color.g << 8);
-            color_code |= color.b;
-            _button_colors[max(0, button - 1)] = color_code;
-
-            _leds[i] = color;
-            //_leds[i].setHue(hue); 
-            //_leds[i].setHue(rgb2hsv_approximate(_leds[i]).hue);
-            //_leds[i] = rainbow_color;
+                //_leds[i] = color;
+                //_leds[i].setHue(hue); 
+                //_leds[i].setHue(rgb2hsv_approximate(_leds[i]).hue);
+                //_leds[i] = rainbow_color;
+            }
         }
 
         FastLED.setBrightness(_brightness);
