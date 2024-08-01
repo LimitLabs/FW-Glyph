@@ -50,10 +50,8 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
         }
         _config = &_rgb_configs[rgb_config_id - 1];
 
-        //RgbAnimationId id = _config->animation;
-        RgbAnimationId id = RGB_ANIM_RAINBOW_XWAVE_LEFT;
-        //RgbAnimationId id = RGB_ANIM_RAINBOW_SHIFT;
-        //_config->animation = RGB_ANIM_RAINBOW_XWAVE_LEFT;
+        RgbAnimationId id = _config->animation;
+        //RgbAnimationId id = RGB_ANIM_RAINBOW_XWAVE_LEFT;
 
         switch(id) {
             case RGB_ANIM_BREATHE:
@@ -72,7 +70,6 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
                 }
                 break;
             case RGB_ANIM_RAINBOW_SHIFT:
-                //do nothing I guess
                 for (size_t i = 0; i < 36; i++) {
                     ButtonToColorMappingHSV mapping = RGB_Wave_StarterHSV[i];
                     mapping.color = CHSV(0, 255, 255);
@@ -80,7 +77,6 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
                 }
                 break;
             case RGB_ANIM_RAINBOW_XWAVE_LEFT:
-                //for (size_t i = 0; i < button_colors_count; i++) {
                 for (size_t i = 0; i < 36; i++) {
                     ButtonToColorMappingHSV mapping = RGB_Wave_StarterHSV[i];
                     _ledsHSV[max(0, mapping.button - 1)] = mapping.color;
@@ -90,11 +86,6 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
                 _config = nullptr;
                 return;
         }
-        
-
-        //rgb wave start
-        /*
-        */
     }
 
     virtual void SendReport() {
@@ -113,8 +104,8 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
             int64_t diff = abs(absolute_time_diff_us(prevTime, time));
         #endif
         prevTime = time;
-        float interval = 0.1;
-        uint8_t deltaHue = (diff/1000) * interval;
+        float interval = 0.08;
+        uint8_t deltaHue = (diff/1000) * (interval * _config->speed);
 
         if(_config == nullptr) {
             for (int i = 0; i < led_count; i++) {
@@ -126,7 +117,8 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
             return;
         }
 
-        RgbAnimationId id = RGB_ANIM_RAINBOW_XWAVE_LEFT;
+        //RgbAnimationId id = RGB_ANIM_RAINBOW_XWAVE_LEFT;
+        RgbAnimationId id = _config->animation;
 
         if(id == RGB_ANIM_STATIC) {
             for (int i = 0; i < led_count; i++) {
@@ -139,7 +131,6 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
             }
             for (int i = 0; i < led_count; i++) {
                 Button button = this->_button_mappings[i];
-                //_ledsHSV[max(0, button - 1)].hue += deltaHue;
                 _leds[i] = _ledsHSV[max(0, button - 1)];
             }
         } else if(id == RGB_ANIM_RAINBOW_SHIFT) {
