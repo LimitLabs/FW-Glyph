@@ -73,12 +73,40 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
                 for (size_t i = 0; i < 36; i++) {
                     ButtonToColorMappingHSV mapping = RGB_Wave_StarterHSV[i];
                     mapping.color = CHSV(0, 255, 255);
+                    bool mappable = false;
+                    for(size_t j = 0; j < _config->button_colors_count; j++) {
+                        if(_config->button_colors[j].button == mapping.button) {
+                            if(_config->button_colors[j].color < 0x00FFFFFF) {
+                                mappable = false;
+                            } else {
+                                mappable = true;
+                            }
+                        } 
+                    }
+                    if(!mappable) {
+                        mapping.color.v = 0;
+                        mapping.color.s = 0;
+                    }
                     _ledsHSV[max(0, mapping.button - 1)] = mapping.color;
                 }
                 break;
             case RGB_ANIM_RAINBOW_XWAVE_LEFT:
                 for (size_t i = 0; i < 36; i++) {
                     ButtonToColorMappingHSV mapping = RGB_Wave_StarterHSV[i];
+                    bool mappable = false;
+                    for(size_t j = 0; j < _config->button_colors_count; j++) {
+                        if(_config->button_colors[j].button == mapping.button) {
+                            if(_config->button_colors[j].color < 0x00FFFFFF) {
+                                mappable = false;
+                            } else {
+                                mappable = true;
+                            }
+                        } 
+                    }
+                    if(!mappable) {
+                        mapping.color.v = 0;
+                        mapping.color.s = 0;
+                    }
                     _ledsHSV[max(0, mapping.button - 1)] = mapping.color;
                 }
                 break;
@@ -96,6 +124,7 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
         }
         _refresh_timeout = make_timeout_time_ms(refresh_interval_ms);
         */
+
         static absolute_time_t prevTime = get_absolute_time();
         absolute_time_t time = get_absolute_time();
         #ifdef NDEBUG
