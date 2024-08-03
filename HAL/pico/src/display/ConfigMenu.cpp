@@ -1,6 +1,7 @@
 #include "display/ConfigMenu.hpp"
 #include "display/ConfigMenuAssets/GlyphMenuBitmaps.h"
 #include "config/glyph-config/common/include/display/Font4x7Fixed.h"
+#include "config/glyph-config/common/include/icons/12x12bitmaps.hpp"
 
 #include "core/Persistence.hpp"
 #include "core/config_utils.hpp"
@@ -150,18 +151,40 @@ void ConfigMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &displa
         }
     }
 
+    if(inputs.mb1) {
+        display.fillRect(2, 46, 18, 18, 1);
+        display.drawBitmap(4, 48, Back12, 12, 12, 0);
+    }
+    if(inputs.mb2) {
+        display.fillRect(20, 46, 18, 18, 1);
+        if(_current_menu_page == _top_level_page) {
+            display.drawBitmap(22, 48, LeftArrow12, 12, 12, 0);
+        } else {
+            display.drawBitmap(22, 48, UpArrow12, 12, 12, 0);
+        }
+    }
+    if(inputs.mb3) {
+        display.fillRect(38, 46, 18, 18, 1);
+        if(_current_menu_page == _top_level_page) {
+            display.drawBitmap(40, 48, RightArrow12, 12, 12, 0);
+        } else {
+            display.drawBitmap(40, 48, DownArrow12, 12, 12, 0);
+        }
+    }
+    if(inputs.mb4) {
+        display.fillRect(56, 46, 18, 18, 1);
+        if(_current_menu_page) {
+            display.drawBitmap(58, 48, Confirm12, 12, 12, 0);
+        } else {
+            display.drawBitmap(58, 48, Confirm12, 12, 12, 0);
+        }
+    }
 
 /*
     if(inputs.mb1) {
         display.fillRect(2, 46, 18, 18, 1);
     }
 */
-    if(inputs.mb2) {
-        display.fillRect(20, 46, 18, 18, 1);
-    }
-    if(inputs.mb3) {
-        display.fillRect(38, 46, 18, 18, 1);
-    }
 }
 
 void ConfigMenu::ReturnToDashboard(IntegratedDisplay *instance) {

@@ -49,7 +49,11 @@ void IntegratedDisplay::ShowSplashScreen(unsigned char* bmp) {
     _display.drawBitmap(0, 0, bmp, 128, 64, 1);
 }
 
+
+
 void IntegratedDisplay::HandleControls(DisplayMode *active_mode) {
+    static bool mb1Enabled = true;
+    static bool mb4Enabled = true;
     if (!time_reached(_button_cooldown_end)) {
         return;
     }
@@ -57,9 +61,20 @@ void IntegratedDisplay::HandleControls(DisplayMode *active_mode) {
     for (uint8_t i = 0; i < controls_count; i++) {
         Button button = _controls_array[i];
         if (get_button(_inputs.buttons, button)) {
+            if(button == BTN_MB1) {
+                if(!mb1Enabled) continue;
+                mb1Enabled = false;
+            }
+            if(button == BTN_MB4) {
+                if(!mb4Enabled) continue;
+                mb4Enabled = false;
+            }
             _button_cooldown_end = make_timeout_time_ms(button_cooldown_ms);
             active_mode->HandleControls(this, _controls, button);
             return;
+        } else {
+            if(button == BTN_MB1) mb1Enabled = true;
+            if(button == BTN_MB4) mb4Enabled = true;
         }
     }
 }
