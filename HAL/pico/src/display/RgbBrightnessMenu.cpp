@@ -39,6 +39,7 @@ void RgbBrightnessMenu::HandleControls(
 }
 
 void RgbBrightnessMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &display) {
+    InputState &inputs = instance->GetInputs();
     uint8_t font_width = instance->font_width;
     uint8_t font_height = instance->font_height;
     display.setFont(&Font4x7Fixed);
@@ -72,6 +73,16 @@ void RgbBrightnessMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX 
 
     display.setCursor(2, 11);
     display.print("RGB Brightness");
+
+    if(inputs.mb1) {
+        display.fillRect(2, 46, 18, 18, 1);
+    }
+    if(inputs.mb2) {
+        display.fillRect(20, 46, 18, 18, 1);
+    }
+    if(inputs.mb3) {
+        display.fillRect(38, 46, 18, 18, 1);
+    }
 
     // Display control hints.
     /*

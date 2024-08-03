@@ -51,7 +51,6 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
         _config = &_rgb_configs[rgb_config_id - 1];
 
         RgbAnimationId id = _config->animation;
-        //RgbAnimationId id = RGB_ANIM_RAINBOW_XWAVE_LEFT;
 
         switch(id) {
             case RGB_ANIM_BREATHE:
@@ -146,7 +145,6 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
             return;
         }
 
-        //RgbAnimationId id = RGB_ANIM_RAINBOW_XWAVE_LEFT;
         RgbAnimationId id = _config->animation;
 
         if(id == RGB_ANIM_STATIC) {

@@ -84,6 +84,8 @@ void ConfigMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &displa
         _backends[0]->SetGameMode(nullptr);
     }
 
+    InputState &inputs = instance->GetInputs();
+
     display.setFont(&Font4x7Fixed);
     display.setTextWrap(false);
 
@@ -149,8 +151,17 @@ void ConfigMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &displa
     }
 
 
-
-
+/*
+    if(inputs.mb1) {
+        display.fillRect(2, 46, 18, 18, 1);
+    }
+*/
+    if(inputs.mb2) {
+        display.fillRect(20, 46, 18, 18, 1);
+    }
+    if(inputs.mb3) {
+        display.fillRect(38, 46, 18, 18, 1);
+    }
 }
 
 void ConfigMenu::ReturnToDashboard(IntegratedDisplay *instance) {
