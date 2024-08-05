@@ -125,6 +125,16 @@ typedef struct _OutputState {
             bool dpadRight : 1;
             bool leftStickClick : 1;
             bool rightStickClick : 1;
+            bool leftStickLeft : 1;
+            bool leftStickRight : 1;
+            bool leftStickUp : 1;
+            bool leftStickDown : 1;
+            bool rightStickLeft : 1;
+            bool rightStickRight : 1;
+            bool rightStickUp : 1;
+            bool rightStickDown : 1;
+            bool modX : 1;
+            bool modY : 1;
         };
     };
 

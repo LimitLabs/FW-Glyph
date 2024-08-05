@@ -35,6 +35,20 @@ void RivalsOfAether::UpdateDigitalOutputs(const InputState &inputs, OutputState 
         outputs.dpadLeft = inputs.rt3;
         outputs.dpadRight = inputs.rt5;
     }
+
+    outputs.leftStickLeft = inputs.lf3;
+    outputs.leftStickRight = inputs.lf1;
+    outputs.leftStickDown = inputs.lf2;
+    outputs.leftStickUp = inputs.rf4;
+
+    outputs.rightStickLeft = inputs.rt3;
+    outputs.rightStickRight = inputs.rt5;
+    outputs.rightStickDown = inputs.rt2;
+    outputs.rightStickUp = inputs.rt4;
+
+    outputs.modX = inputs.lt1;
+    outputs.modY = inputs.lt2;
+
 }
 
 void RivalsOfAether::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs) {

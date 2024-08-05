@@ -49,6 +49,21 @@ void ProjectM::UpdateDigitalOutputs(const InputState &inputs, OutputState &outpu
     // layer.
     outputs.dpadUp = outputs.dpadUp || inputs.rf8;
 
+    outputs.leftStickLeft = inputs.lf3;
+    outputs.leftStickRight = inputs.lf1;
+    outputs.leftStickDown = inputs.lf2;
+    outputs.leftStickUp = inputs.rf4;
+
+    outputs.rightStickLeft = inputs.rt3;
+    outputs.rightStickRight = inputs.rt5;
+    outputs.rightStickDown = inputs.rt2;
+    outputs.rightStickUp = inputs.rt4;
+
+    outputs.modX = inputs.lt1;
+    outputs.modY = inputs.lt2;
+
+
+
     if (inputs.mb3)
         outputs.dpadLeft = true;
     if (inputs.mb2)
