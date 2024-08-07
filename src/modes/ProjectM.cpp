@@ -214,22 +214,28 @@ void ProjectM::UpdateAnalogOutputs(const InputState &inputs, OutputState &output
         outputs.leftStickX = 128 + (directions.x * 100);
     }
 
+    uint8_t triggerLAnalog = 0;
+    uint8_t triggerRAnalog = 0;
+
     if (inputs.rf7) {
-        outputs.triggerRAnalog = 49;
+        triggerRAnalog = 49;
     }
 
     // Send lightshield input if we are using Z = lightshield + A macro.
     if (inputs.rf3 && !(inputs.lt1 || _options.true_z_press)) {
-        outputs.triggerRAnalog = 49;
+        triggerRAnalog = 49;
     }
 
     if (outputs.triggerLDigital) {
-        outputs.triggerLAnalog = 140;
+       triggerLAnalog = 140;
     }
 
     if (outputs.triggerRDigital) {
-        outputs.triggerRAnalog = 140;
+       triggerRAnalog = 140;
     }
+
+    outputs.triggerLAnalog = triggerLAnalog;
+    outputs.triggerRAnalog = triggerRAnalog;
 
     // Shut off C-stick when using D-Pad layer.
     if ((inputs.lt1 && inputs.lt2) || inputs.nunchuk_c) {

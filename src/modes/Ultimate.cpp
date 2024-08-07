@@ -259,10 +259,15 @@ void Ultimate::UpdateAnalogOutputs(const InputState &inputs, OutputState &output
 
     if (inputs.lf4) {
         outputs.triggerLAnalog = 140;
+    } else {
+        outputs.triggerLAnalog = 0;
+
     }
 
     if (inputs.rf5) {
         outputs.triggerRAnalog = 140;
+    } else {
+        outputs.triggerRAnalog = 0;
     }
 
     // Shut off C-stick when using D-Pad layer.

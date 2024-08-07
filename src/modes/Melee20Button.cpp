@@ -269,19 +269,26 @@ void Melee20Button::UpdateAnalogOutputs(const InputState &inputs, OutputState &o
         outputs.leftStickX = 128 + (directions.x * 80);
     }
 
+
+    uint8_t triggerLAnalog = 0;
+    uint8_t triggerRAnalog = 0;
+
     if (inputs.rf7) {
-        outputs.triggerRAnalog = 49;
+        triggerRAnalog = 49;
     }
     if (inputs.rf8) {
-        outputs.triggerRAnalog = 94;
+        triggerRAnalog = 94;
     }
 
     if (outputs.triggerLDigital) {
-        outputs.triggerLAnalog = 140;
+        triggerLAnalog = 140;
     }
     if (outputs.triggerRDigital) {
-        outputs.triggerRAnalog = 140;
+        triggerRAnalog = 140;
     }
+
+    outputs.triggerLAnalog = triggerLAnalog;
+    outputs.triggerRAnalog = triggerRAnalog;
 
     // Shut off C-stick when using D-Pad layer.
     if ((inputs.lt1 && inputs.lt2) || inputs.nunchuk_c) {
