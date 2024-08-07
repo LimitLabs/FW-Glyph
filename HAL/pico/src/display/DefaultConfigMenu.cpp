@@ -97,7 +97,7 @@ DefaultConfigMenu::DefaultConfigMenu(
     // clang-format off
     static MenuPage::MenuItem top_level_items[] = {
         {
-            .text = "Profile",
+            .text = ".Profile",
             .page = &_gamemode_options_page,
             .smallIcon = bitmap_gamemode_small,
             .largeIcon = bitmap_gamemode_large,
@@ -110,51 +110,31 @@ DefaultConfigMenu::DefaultConfigMenu(
         },
         */
         {
-            .text = "Connect to.Configurator",
+            .text = "Save.changes",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
                 Config &config,
                 uint8_t key
             ) {
-                display_backend->Clear();
-                Adafruit_GFX *display = &display_backend->_display;
-                display->fillScreen(0);
-                display->setCursor(2, 11);
-                display->print("Configurator Mode");
-
-                display->setCursor(2, 50);
-                display->print("Please visit [URL]");
-                display->setCursor(2, 61);
-                display->print("to connect");
-                //whatever
-
-                for(size_t i = 0; i < config.communication_backend_configs_count; i++) {
-                    if(config.communication_backend_configs[i].backend_id == COMMS_BACKEND_CONFIGURATOR) {
-                        watchdog_hw->scratch[0] = i + 1;
-                    }
-                }
-                display_backend->UpdateDisplay();
+                persistence.SaveConfig(config);
                 reboot_firmware();
             },
-            .smallIcon = bitmap_config_small,
-            .largeIcon = bitmap_config_large,
+            .smallIcon = bitmap_save_small,
+            .largeIcon = bitmap_save_large,
         },
         {
-            .text = "About",
+            .text = "Discard.changes",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
                 Config &config,
                 uint8_t key
             ) {
-                display_backend->Clear();
-                display_backend->UpdateDisplay();
-                display_backend->SetDisplayMode(DISPLAY_MODE_ABOUT);
+                reboot_firmware();
             },
-
-            .smallIcon = bitmap_plate_small,
-            .largeIcon = bitmap_plate_large,
+            .smallIcon = bitmap_reset_small,
+            .largeIcon = bitmap_reset_large,
         },
         {
             .text = "RGB.Brightness",
@@ -188,31 +168,35 @@ DefaultConfigMenu::DefaultConfigMenu(
             .largeIcon = bitmap_input_large,
         },
         {
-            .text = "Save.changes",
+            .text = "Connect to.Configurator",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
                 Config &config,
                 uint8_t key
             ) {
-                persistence.SaveConfig(config);
+                display_backend->Clear();
+                Adafruit_GFX *display = &display_backend->_display;
+                display->fillScreen(0);
+                display->setCursor(2, 11);
+                display->print("Configurator Mode");
+
+                display->setCursor(2, 50);
+                display->print("Please visit [URL]");
+                display->setCursor(2, 61);
+                display->print("to connect");
+                //whatever
+
+                for(size_t i = 0; i < config.communication_backend_configs_count; i++) {
+                    if(config.communication_backend_configs[i].backend_id == COMMS_BACKEND_CONFIGURATOR) {
+                        watchdog_hw->scratch[0] = i + 1;
+                    }
+                }
+                display_backend->UpdateDisplay();
                 reboot_firmware();
             },
-            .smallIcon = bitmap_save_small,
-            .largeIcon = bitmap_save_large,
-        },
-        {
-            .text = "Discard.changes",
-            .action = [](
-                IntegratedDisplay *display_backend,
-                ConfigMenu *menu,
-                Config &config,
-                uint8_t key
-            ) {
-                reboot_firmware();
-            },
-            .smallIcon = bitmap_reset_small,
-            .largeIcon = bitmap_reset_large,
+            .smallIcon = bitmap_config_small,
+            .largeIcon = bitmap_config_large,
         },
         {
             .text = "Manual FW.Update",
@@ -240,7 +224,23 @@ DefaultConfigMenu::DefaultConfigMenu(
             },
             .smallIcon = bitmap_firmware_small,
             .largeIcon = bitmap_firmware_large,
-        }
+        },
+        {
+            .text = ".About",
+            .action = [](
+                IntegratedDisplay *display_backend,
+                ConfigMenu *menu,
+                Config &config,
+                uint8_t key
+            ) {
+                display_backend->Clear();
+                display_backend->UpdateDisplay();
+                display_backend->SetDisplayMode(DISPLAY_MODE_ABOUT);
+            },
+
+            .smallIcon = bitmap_about_small,
+            .largeIcon = bitmap_about_large,
+        },
     };
     // clang-format on
 
