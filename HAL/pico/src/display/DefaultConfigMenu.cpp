@@ -110,7 +110,7 @@ DefaultConfigMenu::DefaultConfigMenu(
         },
         */
         {
-            .text = "Configurator",
+            .text = "Connect to.Configurator",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
@@ -141,15 +141,18 @@ DefaultConfigMenu::DefaultConfigMenu(
             .largeIcon = bitmap_config_large,
         },
         {
-            .text = "Plate",
+            .text = "About",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
                 Config &config,
                 uint8_t key
             ) {
-                //whatever
+                display_backend->Clear();
+                display_backend->UpdateDisplay();
+                display_backend->SetDisplayMode(DISPLAY_MODE_ABOUT);
             },
+
             .smallIcon = bitmap_plate_small,
             .largeIcon = bitmap_plate_large,
         },

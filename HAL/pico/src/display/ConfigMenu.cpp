@@ -106,7 +106,7 @@ void ConfigMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &displa
                 display.drawBitmap(xVal, y_location, _current_menu_page->items[i + _current_menu_offset].largeIcon, 28, 28, 1);
                 xVal += spacing + large_icon_size;
                 display.setCursor(77, 54);
-                for(size_t j = 0; j < 20; j++) {
+                for(size_t j = 0; j < 32; j++) {
                     if(_current_menu_page->items[i + _current_menu_offset].text[j] == '.') {
                         display.setCursor(77, 64);
                     } else {

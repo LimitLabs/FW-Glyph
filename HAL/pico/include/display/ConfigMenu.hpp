@@ -12,7 +12,7 @@ class ConfigMenu;
 
 typedef struct _MenuPage {
     typedef struct _MenuItem {
-        char text[20];
+        char text[32];
         uint8_t key = 0;
         void (*action)(
             IntegratedDisplay *instance,
