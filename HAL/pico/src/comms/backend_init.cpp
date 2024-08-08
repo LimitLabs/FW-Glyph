@@ -42,6 +42,8 @@ size_t initialize_backends(
 
     CommunicationBackend *primary_backend = nullptr;
 
+    bool failed_to_detect = false;
+
     /* If no match found for button hold, use console/USB detection to select backend instead. */
     if (backend_config.backend_id == COMMS_BACKEND_UNSPECIFIED) {
         /* Must check default USB backend here and initialize it before console detection, so that
@@ -67,6 +69,9 @@ size_t initialize_backends(
                 config.communication_backend_configs,
                 config.communication_backend_configs_count
             );
+        }
+        if(detected_backend_id == COMMS_BACKEND_UNSPECIFIED) {
+            failed_to_detect = true;
         }
     }
     if (backend_config.backend_id == COMMS_BACKEND_UNSPECIFIED &&
@@ -105,6 +110,8 @@ size_t initialize_backends(
             set_mode(backends[i], mode_config, config);
         }
     }
+
+    //if(failed_to_detect) return 0;
 
     return backend_count;
 }
@@ -223,6 +230,7 @@ backend_config_selector_t get_backend_config_default = [](
             temp_backend_index <= config.communication_backend_configs_count) {
             backend_config = config.communication_backend_configs[temp_backend_index - 1];
             config.default_usb_backend_config = temp_backend_index;
+            config.default_backend_config = temp_backend_index;
             return;
         }
     }

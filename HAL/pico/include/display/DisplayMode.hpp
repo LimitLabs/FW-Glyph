@@ -13,6 +13,7 @@ typedef enum _DisplayModeId {
     DISPLAY_MODE_RGB_BRIGHTNESS,
     DISPLAY_MODE_BUTTON_HINTS,
     DISPLAY_MODE_ABOUT,
+    DISPLAY_MODE_OOPSIE,
 } DisplayModeId;
 
 class DisplayMode {
