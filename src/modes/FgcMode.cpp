@@ -26,6 +26,7 @@ void FgcMode::UpdateDigitalOutputs(const InputState &inputs, OutputState &output
     outputs.start = inputs.mb7;
     outputs.select = inputs.mb6;
     outputs.home = inputs.mb5;
+    outputs.capture = inputs.mb4;
     outputs.leftStickClick = inputs.lt2;
     outputs.rightStickClick = inputs.rt1;
 
@@ -65,5 +66,3 @@ void FgcMode::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs
     outputs.triggerLAnalog = outputs.triggerLDigital ? 255 : 0;
     outputs.triggerRAnalog = outputs.triggerRDigital ? 255 : 0;
 }
-
-//woo

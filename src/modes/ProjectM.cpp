@@ -35,7 +35,14 @@ void ProjectM::UpdateDigitalOutputs(const InputState &inputs, OutputState &outpu
         outputs.triggerLDigital = inputs.lf4;
     }
     outputs.triggerRDigital = inputs.rf5;
-    outputs.start = inputs.mb1;
+
+    outputs.start = inputs.mb7;
+    outputs.select = inputs.mb6;
+    outputs.home = inputs.mb5;
+    outputs.capture = inputs.mb4;
+    outputs.leftStickClick = inputs.mb3;
+    outputs.rightStickClick = inputs.mb2;
+    outputs.buttonL = inputs.rf9;
 
     // Activate D-Pad layer by holding Mod X + Mod Y or Nunchuk C button.
     if ((inputs.lt1 && inputs.lt2) || inputs.nunchuk_c) {
@@ -61,13 +68,6 @@ void ProjectM::UpdateDigitalOutputs(const InputState &inputs, OutputState &outpu
 
     outputs.modX = inputs.lt1;
     outputs.modY = inputs.lt2;
-
-
-
-    if (inputs.mb3)
-        outputs.dpadLeft = true;
-    if (inputs.mb2)
-        outputs.dpadRight = true;
 }
 
 void ProjectM::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs) {
