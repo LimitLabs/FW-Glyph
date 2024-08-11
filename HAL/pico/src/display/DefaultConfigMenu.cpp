@@ -23,8 +23,7 @@ DefaultConfigMenu::DefaultConfigMenu(
 
         if (backend_config.backend_id != COMMS_BACKEND_XINPUT &&
             backend_config.backend_id != COMMS_BACKEND_DINPUT &&
-            backend_config.backend_id != COMMS_BACKEND_NINTENDO_SWITCH &&
-            backend_config.backend_id != COMMS_BACKEND_CONFIGURATOR) {
+            backend_config.backend_id != COMMS_BACKEND_NINTENDO_SWITCH) {
             continue;
         }
 
@@ -88,11 +87,12 @@ DefaultConfigMenu::DefaultConfigMenu(
         current_option.action = &SetSocdType;
     }
 
+/*
     static MenuPage socd_page = {
         .items = socd_options,
         .items_count = sizeof(socd_options) / sizeof(MenuPage::MenuItem),
     };
-
+*/
     /* Build top-level page */
     // clang-format off
     static MenuPage::MenuItem top_level_items[] = {
@@ -103,38 +103,11 @@ DefaultConfigMenu::DefaultConfigMenu(
             .largeIcon = bitmap_gamemode_large,
         },
         //TODO: need an icon for this lol
-        /*
         {
-            .text = "USB Mode",
+            .text = ".USB Mode",
             .page = &_usb_backends_page,
-        },
-        */
-        {
-            .text = "Save.changes",
-            .action = [](
-                IntegratedDisplay *display_backend,
-                ConfigMenu *menu,
-                Config &config,
-                uint8_t key
-            ) {
-                persistence.SaveConfig(config);
-                reboot_firmware();
-            },
             .smallIcon = bitmap_save_small,
             .largeIcon = bitmap_save_large,
-        },
-        {
-            .text = "Discard.changes",
-            .action = [](
-                IntegratedDisplay *display_backend,
-                ConfigMenu *menu,
-                Config &config,
-                uint8_t key
-            ) {
-                reboot_firmware();
-            },
-            .smallIcon = bitmap_reset_small,
-            .largeIcon = bitmap_reset_large,
         },
         {
             .text = "RGB.Brightness",
@@ -226,6 +199,23 @@ DefaultConfigMenu::DefaultConfigMenu(
             .largeIcon = bitmap_firmware_large,
         },
         {
+            .text = ".gameing",
+            .action = [](
+                IntegratedDisplay *display_backend,
+                ConfigMenu *menu,
+                Config &config,
+                uint8_t key
+            ) {
+                /*
+                display_backend->Clear();
+                display_backend->UpdateDisplay();
+                display_backend->SetDisplayMode(DISPLAY_MODE_ABOUT);
+                */
+            },
+            .smallIcon = bitmap_reset_small,
+            .largeIcon = bitmap_reset_large,
+        },
+        {
             .text = ".About",
             .action = [](
                 IntegratedDisplay *display_backend,
@@ -252,7 +242,7 @@ DefaultConfigMenu::DefaultConfigMenu(
 
     _usb_backends_page.parent = _top_level_page;
     _gamemode_options_page.parent = _top_level_page;
-    socd_page.parent = _top_level_page;
+    //socd_page.parent = _top_level_page;
 
     // Set initial page.
     _current_menu_page = _top_level_page;
@@ -284,6 +274,8 @@ void DefaultConfigMenu::SetDefaultMode(
         set_mode(config_menu->_backends[i], config.game_mode_configs[mode_config_index], config);
     }
     set_mode(display_backend, config.game_mode_configs[mode_config_index], config);
+    persistence.SaveConfig(config);
+    reboot_firmware();
 }
 
 void DefaultConfigMenu::SetUsbBackend(
@@ -297,6 +289,7 @@ void DefaultConfigMenu::SetUsbBackend(
         return;
     }
     // Set backend in watchdog SCRATCH0 register and reboot.
+    persistence.SaveConfig(config);
     watchdog_hw->scratch[0] = backend_config_index + 1;
     reboot_firmware();
 }
