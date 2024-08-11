@@ -288,9 +288,12 @@ void DefaultConfigMenu::SetUsbBackend(
         backend_config_index >= config.communication_backend_configs_count) {
         return;
     }
-    // Set backend in watchdog SCRATCH0 register and reboot.
+
+    config.default_usb_backend_config = backend_config_index + 1;
+
     persistence.SaveConfig(config);
-    watchdog_hw->scratch[0] = backend_config_index + 1;
+    //do I have to do the scratch shit?
+    //watchdog_hw->scratch[0] = backend_config_index + 1;
     reboot_firmware();
 }
 
