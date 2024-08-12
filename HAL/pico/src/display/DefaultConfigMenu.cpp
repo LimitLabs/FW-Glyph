@@ -101,13 +101,15 @@ DefaultConfigMenu::DefaultConfigMenu(
             .page = &_gamemode_options_page,
             .smallIcon = bitmap_gamemode_small,
             .largeIcon = bitmap_gamemode_large,
+            .usb = false,
         },
         //TODO: need an icon for this lol
         {
             .text = ".USB Mode",
             .page = &_usb_backends_page,
-            .smallIcon = bitmap_save_small,
-            .largeIcon = bitmap_save_large,
+            .smallIcon = bitmap_usb_small,
+            .largeIcon = bitmap_usb_large,
+            .usb = true,
         },
         {
             .text = "RGB.Brightness",
@@ -121,6 +123,7 @@ DefaultConfigMenu::DefaultConfigMenu(
             },
             .smallIcon = bitmap_brightness_small,
             .largeIcon = bitmap_brightness_large,
+            .usb = false,
         },
         {
             .text = "Input.Viewer",
@@ -139,6 +142,7 @@ DefaultConfigMenu::DefaultConfigMenu(
             },
             .smallIcon = bitmap_input_small,
             .largeIcon = bitmap_input_large,
+            .usb = false,
         },
         {
             .text = "Connect to.Configurator",
@@ -170,6 +174,7 @@ DefaultConfigMenu::DefaultConfigMenu(
             },
             .smallIcon = bitmap_config_small,
             .largeIcon = bitmap_config_large,
+            .usb = true,
         },
         {
             .text = "Manual FW.Update",
@@ -197,6 +202,7 @@ DefaultConfigMenu::DefaultConfigMenu(
             },
             .smallIcon = bitmap_firmware_small,
             .largeIcon = bitmap_firmware_large,
+            .usb = true,
         },
         {
             .text = ".gameing",
@@ -214,6 +220,7 @@ DefaultConfigMenu::DefaultConfigMenu(
             },
             .smallIcon = bitmap_reset_small,
             .largeIcon = bitmap_reset_large,
+            .usb = false,
         },
         {
             .text = ".About",
@@ -230,6 +237,7 @@ DefaultConfigMenu::DefaultConfigMenu(
 
             .smallIcon = bitmap_about_small,
             .largeIcon = bitmap_about_large,
+            .usb = false,
         },
     };
     // clang-format on

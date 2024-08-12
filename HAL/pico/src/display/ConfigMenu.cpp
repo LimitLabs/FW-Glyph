@@ -29,10 +29,46 @@ void ConfigMenu::HandleControls(
     }
 
     if (button == controls.up) {
-        _highlighted_menu_item = max(0, _highlighted_menu_item - 1);
+        if(_current_menu_page == _top_level_page) {
+            switch(_backends[0]->BackendId()) {
+                case COMMS_BACKEND_DINPUT:
+                case COMMS_BACKEND_XINPUT:
+                case COMMS_BACKEND_NINTENDO_SWITCH:
+                    _highlighted_menu_item = max(0, _highlighted_menu_item - 1);
+                    break;
+                default:
+                    _highlighted_menu_item = max(0, _highlighted_menu_item - 1);
+                    while(_current_menu_page->items[_highlighted_menu_item].usb == true) {
+                        _highlighted_menu_item = max(0, _highlighted_menu_item - 1);
+                    }
+                    break;
+            }
+
+        } else {
+            _highlighted_menu_item = max(0, _highlighted_menu_item - 1);
+        }
     } else if (button == controls.down) {
-        _highlighted_menu_item =
-            min(_current_menu_page->items_count - 1, _highlighted_menu_item + 1);
+        if(_current_menu_page == _top_level_page) {
+            switch(_backends[0]->BackendId()) {
+                case COMMS_BACKEND_DINPUT:
+                case COMMS_BACKEND_XINPUT:
+                case COMMS_BACKEND_NINTENDO_SWITCH:
+                    _highlighted_menu_item =
+                        min(_current_menu_page->items_count - 1, _highlighted_menu_item + 1);
+                    break;
+                default:
+                    _highlighted_menu_item =
+                        min(_current_menu_page->items_count - 1, _highlighted_menu_item + 1);
+                    while(_current_menu_page->items[_highlighted_menu_item].usb == true) {
+                        _highlighted_menu_item =
+                            min(_current_menu_page->items_count - 1, _highlighted_menu_item + 1);
+                    }
+                    break;
+            }
+        } else {
+            _highlighted_menu_item =
+                min(_current_menu_page->items_count - 1, _highlighted_menu_item + 1);
+        }
     } else if (button == controls.enter) {
         // Bounds check.
         if (_highlighted_menu_item > _current_menu_page->items_count) {
@@ -93,15 +129,30 @@ void ConfigMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &displa
     if(_current_menu_page == _top_level_page) {
         display.drawBitmap(0, 0, bitmap_glyph_menu_base, 128, 64, 1);
         uint8_t margin = 2;
+        bool usb = false;
+        //usbmargin 17
+        switch(_backends[0]->BackendId()) {
+            case COMMS_BACKEND_DINPUT:
+            case COMMS_BACKEND_XINPUT:
+            case COMMS_BACKEND_NINTENDO_SWITCH:
+                usb = true;
+                break;
+            default:
+                margin = 17;
+                break;
+        }
         uint8_t spacing = 2;
         uint8_t small_icon_size = 10;
         uint8_t large_icon_size = 28;
         uint8_t y_location = 8;
 
-
         uint8_t xVal = 0;
         xVal += margin;
+        size_t drawn_item_index = 0;
         for (size_t i = 0; i < _current_menu_page->items_count; i++) {
+            if(_current_menu_page->items[i + _current_menu_offset].usb && !usb){
+                continue;
+            }
             if (i + _current_menu_offset == _highlighted_menu_item) {
                 display.drawBitmap(xVal, y_location, _current_menu_page->items[i + _current_menu_offset].largeIcon, 28, 28, 1);
                 xVal += spacing + large_icon_size;

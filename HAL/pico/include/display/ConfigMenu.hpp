@@ -23,6 +23,7 @@ typedef struct _MenuPage {
         struct _MenuPage *page = nullptr;
         const unsigned char* smallIcon;
         const unsigned char* largeIcon;
+        bool usb = false;
     } MenuItem;
 
     struct _MenuPage *parent = nullptr;
