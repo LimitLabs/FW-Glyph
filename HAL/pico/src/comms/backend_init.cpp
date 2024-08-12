@@ -113,7 +113,7 @@ size_t initialize_backends(
         }
     }
 
-    //if(failed_to_detect) return 0;
+    if(failed_to_detect) return 0;
 
     return backend_count;
 }
