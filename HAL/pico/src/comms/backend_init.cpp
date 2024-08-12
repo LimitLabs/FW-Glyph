@@ -70,15 +70,17 @@ size_t initialize_backends(
                 config.communication_backend_configs_count
             );
         }
+        //detected_backend_id = COMMS_BACKEND_UNSPECIFIED;
         if(detected_backend_id == COMMS_BACKEND_UNSPECIFIED) {
             failed_to_detect = true;
         }
     }
+    /*
     if (backend_config.backend_id == COMMS_BACKEND_UNSPECIFIED &&
         config.default_backend_config > 0) {
         backend_config = config.communication_backend_configs[config.default_backend_config - 1];
     }
-
+    */
     init_primary_backend(
         primary_backend,
         backend_config.backend_id,
@@ -155,6 +157,7 @@ void init_primary_backend(
             primary_backend =
                 new N64Backend(inputs, input_sources, input_source_count, pinout.joybus_data);
             break;
+        case COMMS_BACKEND_UNSPECIFIED:
         case COMMS_BACKEND_NES:
             delete primary_backend;
             primary_backend = new NesBackend(
@@ -177,7 +180,6 @@ void init_primary_backend(
                 pinout.nes_latch
             );
             break;
-        case COMMS_BACKEND_UNSPECIFIED: // Fall back to configurator if invalid backend selected.
         case COMMS_BACKEND_CONFIGURATOR:
         default:
             delete primary_backend;
