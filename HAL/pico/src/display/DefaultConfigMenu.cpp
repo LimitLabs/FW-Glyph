@@ -205,7 +205,7 @@ DefaultConfigMenu::DefaultConfigMenu(
             .usb = true,
         },
         {
-            .text = ".gameing",
+            .text = "gameing.(not yet implmtd)",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
@@ -218,8 +218,8 @@ DefaultConfigMenu::DefaultConfigMenu(
                 display_backend->SetDisplayMode(DISPLAY_MODE_ABOUT);
                 */
             },
-            .smallIcon = bitmap_reset_small,
-            .largeIcon = bitmap_reset_large,
+            .smallIcon = bitmap_gameing_small,
+            .largeIcon = bitmap_gameing_large,
             .usb = false,
         },
         {
