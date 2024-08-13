@@ -63,7 +63,6 @@ size_t initialize_backends(
         //if(!watchdog_caused_reboot()) {
         detected_backend_id = detect_console(pinout);
         //}
-        /*
         if (watchdog_caused_reboot()) {
             uint8_t temp_backend_index = watchdog_hw->scratch[0];
             if (temp_backend_index > 0 &&
@@ -71,7 +70,6 @@ size_t initialize_backends(
                     detected_backend_id = config.communication_backend_configs[temp_backend_index - 1].backend_id;
             }
         }
-        */
         if (detected_backend_id == COMMS_BACKEND_XINPUT) {
             backend_config = usb_backend_config;
         } else {
@@ -238,6 +236,7 @@ backend_config_selector_t get_backend_config_default = [](
     const InputState &inputs,
     Config &config
 ) {
+    /*
     if (watchdog_caused_reboot()) {
         // Check watchdog SCRATCH0 register for temporarily set backend config index.
         uint8_t temp_backend_index = watchdog_hw->scratch[0];
@@ -249,7 +248,7 @@ backend_config_selector_t get_backend_config_default = [](
             return;
         }
     }
-
+    */
     backend_config = backend_config_from_buttons(
         inputs,
         config.communication_backend_configs,
