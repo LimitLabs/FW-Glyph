@@ -46,6 +46,7 @@ CommunicationBackendId detect_console(const Pinout &pinout) {
         result = COMMS_BACKEND_N64;
     }
 
+    /*
     if(result == COMMS_BACKEND_UNSPECIFIED) {
         delay(500);
         if (usb_connected) {
@@ -60,6 +61,7 @@ CommunicationBackendId detect_console(const Pinout &pinout) {
             result = COMMS_BACKEND_N64;
         }
     }
+    */
 
     detachInterrupt(pinout.nes_latch);
     detachInterrupt(pinout.nes_clock);

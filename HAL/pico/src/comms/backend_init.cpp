@@ -60,7 +60,18 @@ size_t initialize_backends(
             pinout
         );
         CommunicationBackendId detected_backend_id = COMMS_BACKEND_UNSPECIFIED;
+        //if(!watchdog_caused_reboot()) {
         detected_backend_id = detect_console(pinout);
+        //}
+        /*
+        if (watchdog_caused_reboot()) {
+            uint8_t temp_backend_index = watchdog_hw->scratch[0];
+            if (temp_backend_index > 0 &&
+                temp_backend_index <= config.communication_backend_configs_count) {
+                    detected_backend_id = config.communication_backend_configs[temp_backend_index - 1].backend_id;
+            }
+        }
+        */
         if (detected_backend_id == COMMS_BACKEND_XINPUT) {
             backend_config = usb_backend_config;
         } else {
@@ -70,10 +81,12 @@ size_t initialize_backends(
                 config.communication_backend_configs_count
             );
         }
-        //detected_backend_id = COMMS_BACKEND_UNSPECIFIED;
         if(detected_backend_id == COMMS_BACKEND_UNSPECIFIED) {
             failed_to_detect = true;
         }
+    }
+    if(watchdog_caused_reboot()) {//probably redundant
+        failed_to_detect = false;
     }
     /*
     if (backend_config.backend_id == COMMS_BACKEND_UNSPECIFIED &&
@@ -157,7 +170,6 @@ void init_primary_backend(
             primary_backend =
                 new N64Backend(inputs, input_sources, input_source_count, pinout.joybus_data);
             break;
-        case COMMS_BACKEND_UNSPECIFIED:
         case COMMS_BACKEND_NES:
             delete primary_backend;
             primary_backend = new NesBackend(
@@ -169,6 +181,7 @@ void init_primary_backend(
                 pinout.nes_latch
             );
             break;
+        case COMMS_BACKEND_UNSPECIFIED:
         case COMMS_BACKEND_SNES:
             delete primary_backend;
             primary_backend = new SnesBackend(
