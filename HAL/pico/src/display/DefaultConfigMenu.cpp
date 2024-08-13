@@ -205,7 +205,7 @@ DefaultConfigMenu::DefaultConfigMenu(
             .usb = true,
         },
         {
-            .text = "gameing.(not yet implmtd)",
+            .text = "gameing.(not yet impl)",
             .action = [](
                 IntegratedDisplay *display_backend,
                 ConfigMenu *menu,
