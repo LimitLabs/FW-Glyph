@@ -68,9 +68,14 @@ size_t initialize_backends(
             if (temp_backend_index > 0 &&
                 temp_backend_index <= config.communication_backend_configs_count) {
                     detected_backend_id = config.communication_backend_configs[temp_backend_index - 1].backend_id;
+                    config.default_usb_backend_config = temp_backend_index;
+                    config.default_backend_config = temp_backend_index;
             }
         }
-        if (detected_backend_id == COMMS_BACKEND_XINPUT) {
+        if (detected_backend_id == COMMS_BACKEND_XINPUT || 
+            detected_backend_id == COMMS_BACKEND_DINPUT ||
+            detected_backend_id == COMMS_BACKEND_NINTENDO_SWITCH ||
+            detected_backend_id == COMMS_BACKEND_CONFIGURATOR) {
             backend_config = usb_backend_config;
         } else {
             backend_config = backend_config_from_id(
@@ -92,7 +97,7 @@ size_t initialize_backends(
         backend_config = config.communication_backend_configs[config.default_backend_config - 1];
     }
     */
-    init_primary_backend(
+        init_primary_backend(
         primary_backend,
         backend_config.backend_id,
         inputs,
