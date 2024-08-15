@@ -52,11 +52,11 @@ void __no_inline_not_in_flash_func(N64Backend::SendReport()) {
     _report.dpad_right = _outputs.dpadRight;
     _report.dpad_down = _outputs.dpadDown;
     _report.dpad_up = _outputs.dpadUp;
-    // Somewhat ugly way of mapping right stick to C-Pad
-    _report.c_left = _outputs.rightStickX < 128;
-    _report.c_right = _outputs.rightStickX > 128;
-    _report.c_down = _outputs.rightStickY < 128;
-    _report.c_up = _outputs.rightStickY > 128;
+
+    _report.c_left = _outputs.rightStickLeft;
+    _report.c_right = _outputs.rightStickRight;
+    _report.c_down = _outputs.rightStickDown;
+    _report.c_up = _outputs.rightStickUp;
 
     // Analog outputs
     _report.stick_x = _outputs.leftStickX - 128;
