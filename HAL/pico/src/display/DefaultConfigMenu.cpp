@@ -166,6 +166,8 @@ DefaultConfigMenu::DefaultConfigMenu(
 
                 for(size_t i = 0; i < config.communication_backend_configs_count; i++) {
                     if(config.communication_backend_configs[i].backend_id == COMMS_BACKEND_CONFIGURATOR) {
+                        //TODO: maybe use another byte so I don't have to deal with this
+                        rp2040.idleOtherCore();
                         watchdog_hw->scratch[0] = i + 1;
                     }
                 }

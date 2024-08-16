@@ -46,9 +46,11 @@ void CommunicationBackend::ResetOutputs() {
 
 void CommunicationBackend::UpdateOutputs() {
     //ResetOutputs();
+    rp2040.wdt_begin(400);
     if (_gamemode != nullptr) {
         _gamemode->UpdateOutputs(_inputs, _outputs);
     }
+    rp2040.wdt_reset();
 }
 
 CommunicationBackendId CommunicationBackend::BackendId() {
