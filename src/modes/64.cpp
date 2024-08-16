@@ -40,6 +40,8 @@ void Smash64::UpdateDigitalOutputs(const InputState &inputs, OutputState &output
 }
 
 void Smash64::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs) {
+    OutputState outputBuffer = OutputState();
+
     // Coordinate calculations to make modifier handling simpler.
     UpdateDirections(
         inputs.lf3, // Left
@@ -53,9 +55,13 @@ void Smash64::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs
         ANALOG_STICK_MIN,
         ANALOG_STICK_NEUTRAL,
         ANALOG_STICK_MAX,
-        outputs
+        outputBuffer
     );
 
-    outputs.triggerLAnalog = 0;
-    outputs.triggerRAnalog = 0;
+    outputs.leftStickX = outputBuffer.leftStickX;
+    outputs.leftStickY = outputBuffer.leftStickY;
+    outputs.rightStickX = outputBuffer.rightStickX;
+    outputs.rightStickY = outputBuffer.rightStickY;
+    outputs.triggerLAnalog = outputBuffer.triggerLAnalog;
+    outputs.triggerRAnalog = outputBuffer.triggerRAnalog;
 }

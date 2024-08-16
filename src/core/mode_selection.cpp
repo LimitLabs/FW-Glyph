@@ -8,6 +8,7 @@
 #include "modes/ProjectM.hpp"
 #include "modes/RivalsOfAether.hpp"
 #include "modes/Ultimate.hpp"
+#include "modes/64.hpp"
 #include "util/state_util.hpp"
 
 #include <config.pb.h>
@@ -19,6 +20,7 @@ FgcMode fgc_mode;
 RivalsOfAether rivals_mode;
 CustomKeyboardMode keyboard_mode;
 CustomControllerMode custom_mode;
+Smash64 s64_mode;
 
 uint64_t mode_activation_masks[10];
 
@@ -90,6 +92,10 @@ void set_mode(CommunicationBackend *backend, GameModeConfig &mode_config, Config
                 config.custom_modes[mode_config.custom_mode_config - 1]
             );
             set_mode(backend, &custom_mode);
+            break;
+        case MODE_64:
+            s64_mode.SetConfig(mode_config);
+            set_mode(backend, &s64_mode);
             break;
         case MODE_UNSPECIFIED:
         default:

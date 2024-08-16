@@ -44,6 +44,8 @@ void FgcMode::UpdateDigitalOutputs(const InputState &inputs, OutputState &output
 }
 
 void FgcMode::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs) {
+    OutputState outputBuffer = OutputState();
+
     UpdateDirections(
         inputs.lf8, // Left
         inputs.lf6, // Right
