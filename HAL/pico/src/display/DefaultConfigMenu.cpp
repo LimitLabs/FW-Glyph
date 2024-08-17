@@ -167,7 +167,7 @@ DefaultConfigMenu::DefaultConfigMenu(
                 for(size_t i = 0; i < config.communication_backend_configs_count; i++) {
                     if(config.communication_backend_configs[i].backend_id == COMMS_BACKEND_CONFIGURATOR) {
                         //TODO: maybe use another byte so I don't have to deal with this
-                        rp2040.idleOtherCore();
+                        //rp2040.idleOtherCore();
                         watchdog_hw->scratch[0] = i + 1;
                     }
                 }
@@ -299,11 +299,15 @@ void DefaultConfigMenu::SetUsbBackend(
         return;
     }
 
-    config.default_usb_backend_config = backend_config_index + 1;
 
-    persistence.SaveConfig(config);
+    rp2040.idleOtherCore();
+    //config.default_backend_config = backend_config_index + 1;
+    //config.default_usb_backend_config = backend_config_index + 1;
+
+    //persistence.SaveConfig(config);
     //do I have to do the scratch shit?
-    //watchdog_hw->scratch[0] = backend_config_index + 1;
+    //watchdog_hw->scratch[0] = 0;// backend_config_index + 1;
+    watchdog_hw->scratch[0] = backend_config_index + 1;
     reboot_firmware();
 }
 

@@ -14,6 +14,8 @@
 #include "core/mode_selection.hpp"
 #include "core/pinout.hpp"
 
+#include "core/Persistence.hpp"
+
 #include <TUGamepad.hpp>
 #include <TUKeyboard.hpp>
 #include <config.pb.h>
@@ -43,11 +45,23 @@ size_t initialize_backends(
     CommunicationBackend *primary_backend = nullptr;
 
     bool failed_to_detect = false;
+    /*
+    if (watchdog_caused_reboot()) { 
+        uint8_t temp_backend_index = watchdog_hw->scratch[0];
+        if (temp_backend_index > 0 &&
+            temp_backend_index <= config.communication_backend_configs_count) {
+                //usb_backend_config.backend_id = config.communication_backend_configs[temp_backend_index - 1].backend_id;
+                config.default_usb_backend_config = temp_backend_index;
+                config.default_backend_config = temp_backend_index;
+        }
+    }*/
 
     /* If no match found for button hold, use console/USB detection to select backend instead. */
-    if (backend_config.backend_id == COMMS_BACKEND_UNSPECIFIED) {
+    if (backend_config.backend_id == COMMS_BACKEND_UNSPECIFIED || watchdog_caused_reboot()) {
         /* Must check default USB backend here and initialize it before console detection, so that
          * we can respond correctly to device descriptor requests from host. */
+        /*
+        */
         CommunicationBackendConfig usb_backend_config;
         get_usb_backend_config(usb_backend_config, config);
         init_primary_backend(
@@ -63,6 +77,7 @@ size_t initialize_backends(
         //if(!watchdog_caused_reboot()) {
         detected_backend_id = detect_console(pinout);
         //}
+        /*
         if (watchdog_caused_reboot()) {
             uint8_t temp_backend_index = watchdog_hw->scratch[0];
             if (temp_backend_index > 0 &&
@@ -72,6 +87,7 @@ size_t initialize_backends(
                     config.default_backend_config = temp_backend_index;
             }
         }
+        */
         if (detected_backend_id == COMMS_BACKEND_XINPUT || 
             detected_backend_id == COMMS_BACKEND_DINPUT ||
             detected_backend_id == COMMS_BACKEND_NINTENDO_SWITCH ||
@@ -87,17 +103,18 @@ size_t initialize_backends(
         if(detected_backend_id == COMMS_BACKEND_UNSPECIFIED) {
             failed_to_detect = true;
         }
-    }
-    if(watchdog_caused_reboot()) {//probably redundant
+    }     
+    if(watchdog_caused_reboot() && watchdog_hw->scratch[0] > 0) {//probably redundant
         failed_to_detect = false;
     }
+
     /*
     if (backend_config.backend_id == COMMS_BACKEND_UNSPECIFIED &&
         config.default_backend_config > 0) {
         backend_config = config.communication_backend_configs[config.default_backend_config - 1];
-    }
-    */
-        init_primary_backend(
+    }*/
+
+    init_primary_backend(
         primary_backend,
         backend_config.backend_id,
         inputs,
@@ -106,6 +123,18 @@ size_t initialize_backends(
         config,
         pinout
     );
+
+    if (watchdog_caused_reboot()) {
+        // Check watchdog SCRATCH0 register for temporarily set backend config index.
+        uint8_t temp_backend_index = watchdog_hw->scratch[0];
+        if (temp_backend_index > 0 &&
+            temp_backend_index <= config.communication_backend_configs_count) {
+            config.default_usb_backend_config = temp_backend_index;
+            config.default_backend_config = temp_backend_index;
+            persistence.SaveConfig(config);
+        }
+    }
+
 
     size_t backend_count = 1;
     if (init_secondary_backends != nullptr) {
@@ -241,8 +270,12 @@ backend_config_selector_t get_backend_config_default = [](
     const InputState &inputs,
     Config &config
 ) {
-    /*
-    if (watchdog_caused_reboot()) {
+    backend_config = backend_config_from_buttons(
+        inputs,
+        config.communication_backend_configs,
+        config.communication_backend_configs_count
+    );
+    if (watchdog_caused_reboot() && backend_config.backend_id == COMMS_BACKEND_UNSPECIFIED) {
         // Check watchdog SCRATCH0 register for temporarily set backend config index.
         uint8_t temp_backend_index = watchdog_hw->scratch[0];
         if (temp_backend_index > 0 &&
@@ -253,12 +286,6 @@ backend_config_selector_t get_backend_config_default = [](
             return;
         }
     }
-    */
-    backend_config = backend_config_from_buttons(
-        inputs,
-        config.communication_backend_configs,
-        config.communication_backend_configs_count
-    );
 };
 
 /* Default is to get default USB backend from config. */
