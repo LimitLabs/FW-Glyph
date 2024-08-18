@@ -124,18 +124,18 @@ size_t initialize_backends(
         pinout
     );
 
+    /*
     if (watchdog_caused_reboot()) {
         // Check watchdog SCRATCH0 register for temporarily set backend config index.
         uint8_t temp_backend_index = watchdog_hw->scratch[0];
         if (temp_backend_index > 0 &&
             temp_backend_index <= config.communication_backend_configs_count) {
-            config.default_usb_backend_config = temp_backend_index;
-            config.default_backend_config = temp_backend_index;
+            //config.default_usb_backend_config = temp_backend_index;
+            //config.default_backend_config = temp_backend_index;
             persistence.SaveConfig(config);
         }
     }
-
-
+    */
     size_t backend_count = 1;
     if (init_secondary_backends != nullptr) {
         backend_count = init_secondary_backends(
@@ -284,10 +284,13 @@ backend_config_selector_t get_backend_config_default = [](
             if(backend_config.backend_id == COMMS_BACKEND_DINPUT ||
                 backend_config.backend_id == COMMS_BACKEND_XINPUT ||
                 backend_config.backend_id == COMMS_BACKEND_NINTENDO_SWITCH) {
-                //config.default_usb_backend_config = temp_backend_index;
+                config.default_usb_backend_config = temp_backend_index;
             } else {
-                //config.default_backend_config = temp_backend_index;
+                config.default_backend_config = temp_backend_index;
             }
+            //persistence.SaveConfig(config);
+            //config.default_usb_backend_config = temp_backend_index;
+            //config.default_backend_config = temp_backend_index;
 
             return;
         }
