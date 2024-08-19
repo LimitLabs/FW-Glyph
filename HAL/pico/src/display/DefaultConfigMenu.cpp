@@ -272,41 +272,36 @@ void DefaultConfigMenu::SetDefaultMode(
     if (mode_config_index < 0 || mode_config_index >= config.game_mode_configs_count) {
         return;
     }
-    //rp2040.idleOtherCore();
-    /*
-    rp2040.idleOtherCore();
-    rp2040.wdt_reset();
-    rp2040.wdt_begin(8000);
-    rp2040.resumeOtherCore();
-    */
 
-    //rp2040.wdt_begin(5000);
-    // Overwrite default game mode for all backend configs.
-    /*
+    tud_disconnect();
+    //rp2040.idleOtherCore();
+    delay(30);
+
+/*
     for (size_t i = 0; i < config.communication_backend_configs_count; i++) {
         if(config.communication_backend_configs[i].backend_id == display_backend->BackendId()) {
-            config.communication_backend_configs[i].default_mode_config = mode_config_index + 1;
+            watchdog_hw->scratch[0] = i + 1;
             break;
         }
     }
-    */
-    /*
+*/
     for (size_t i = 0; i < config.communication_backend_configs_count; i++) {
         config.communication_backend_configs[i].default_mode_config = mode_config_index + 1;
     }
-    */
-    //rp2040.wdt_reset();
+
     // Update mode for all backends.
-    /*
     DefaultConfigMenu *config_menu = (DefaultConfigMenu *)menu;
     for (size_t i = 0; i < config_menu->_backends_count; i++) {
         set_mode(config_menu->_backends[i], config.game_mode_configs[mode_config_index], config);
     }
-    */
-    //set_mode(display_backend, config.game_mode_configs[mode_config_index], config);
+    set_mode(display_backend, config.game_mode_configs[mode_config_index], config);
+    noInterrupts();
     if(persistence.SaveConfig(config)) {
+        delay(30);
         reboot_firmware();
+        delay(11);
     };
+    interrupts();
 }
 
 void DefaultConfigMenu::SetUsbBackend(

@@ -45,16 +45,6 @@ size_t initialize_backends(
     CommunicationBackend *primary_backend = nullptr;
 
     bool failed_to_detect = false;
-    /*
-    if (watchdog_caused_reboot()) { 
-        uint8_t temp_backend_index = watchdog_hw->scratch[0];
-        if (temp_backend_index > 0 &&
-            temp_backend_index <= config.communication_backend_configs_count) {
-                //usb_backend_config.backend_id = config.communication_backend_configs[temp_backend_index - 1].backend_id;
-                config.default_usb_backend_config = temp_backend_index;
-                config.default_backend_config = temp_backend_index;
-        }
-    }*/
 
     /* If no match found for button hold, use console/USB detection to select backend instead. */
     if (backend_config.backend_id == COMMS_BACKEND_UNSPECIFIED || watchdog_caused_reboot()) {
@@ -74,20 +64,9 @@ size_t initialize_backends(
             pinout
         );
         CommunicationBackendId detected_backend_id = COMMS_BACKEND_UNSPECIFIED;
-        //if(!watchdog_caused_reboot()) {
+
         detected_backend_id = detect_console(pinout);
-        //}
-        /*
-        if (watchdog_caused_reboot()) {
-            uint8_t temp_backend_index = watchdog_hw->scratch[0];
-            if (temp_backend_index > 0 &&
-                temp_backend_index <= config.communication_backend_configs_count) {
-                    detected_backend_id = config.communication_backend_configs[temp_backend_index - 1].backend_id;
-                    config.default_usb_backend_config = temp_backend_index;
-                    config.default_backend_config = temp_backend_index;
-            }
-        }
-        */
+
         if (detected_backend_id == COMMS_BACKEND_XINPUT || 
             detected_backend_id == COMMS_BACKEND_DINPUT ||
             detected_backend_id == COMMS_BACKEND_NINTENDO_SWITCH ||
@@ -124,18 +103,6 @@ size_t initialize_backends(
         pinout
     );
 
-    /*
-    if (watchdog_caused_reboot()) {
-        // Check watchdog SCRATCH0 register for temporarily set backend config index.
-        uint8_t temp_backend_index = watchdog_hw->scratch[0];
-        if (temp_backend_index > 0 &&
-            temp_backend_index <= config.communication_backend_configs_count) {
-            //config.default_usb_backend_config = temp_backend_index;
-            //config.default_backend_config = temp_backend_index;
-            persistence.SaveConfig(config);
-        }
-    }
-    */
     size_t backend_count = 1;
     if (init_secondary_backends != nullptr) {
         backend_count = init_secondary_backends(
