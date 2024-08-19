@@ -24,6 +24,7 @@ CommunicationBackendId XInputBackend::BackendId() {
 }
 
 void XInputBackend::SendReport() {
+    rp2040.wdt_begin(4000);
     ScanInputs(InputScanSpeed::SLOW);
     ScanInputs(InputScanSpeed::MEDIUM);
 
@@ -60,4 +61,6 @@ void XInputBackend::SendReport() {
     _report.ry = (_outputs.rightStickY - 128) * 65535 / 255 + 128;
 
     _xinput.sendReport(&_report);
+
+    rp2040.wdt_reset();
 }

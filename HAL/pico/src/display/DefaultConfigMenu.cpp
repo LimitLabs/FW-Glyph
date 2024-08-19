@@ -274,6 +274,8 @@ void DefaultConfigMenu::SetDefaultMode(
     }
 
     tud_disconnect();
+    //only required in xinput mode...for now
+
     //rp2040.idleOtherCore();
     delay(30);
 
@@ -285,6 +287,7 @@ void DefaultConfigMenu::SetDefaultMode(
         }
     }
 */
+    watchdog_hw->scratch[0] = 0;
     for (size_t i = 0; i < config.communication_backend_configs_count; i++) {
         config.communication_backend_configs[i].default_mode_config = mode_config_index + 1;
     }
@@ -295,8 +298,10 @@ void DefaultConfigMenu::SetDefaultMode(
         set_mode(config_menu->_backends[i], config.game_mode_configs[mode_config_index], config);
     }
     set_mode(display_backend, config.game_mode_configs[mode_config_index], config);
+    //rp2040.idleOtherCore();
     noInterrupts();
     if(persistence.SaveConfig(config)) {
+        interrupts();
         delay(30);
         reboot_firmware();
         delay(11);
