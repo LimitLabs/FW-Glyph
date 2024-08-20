@@ -25,6 +25,9 @@ void Smash64::UpdateDigitalOutputs(const InputState &inputs, OutputState &output
     outputs.buttonR = inputs.rf5; //Z
 
     outputs.start = inputs.mb7;
+    outputs.select = inputs.mb6;
+    outputs.home = inputs.mb5;
+    outputs.capture = inputs.mb4;
 
     outputs.triggerLDigital = inputs.rf9; //L
 
@@ -37,6 +40,11 @@ void Smash64::UpdateDigitalOutputs(const InputState &inputs, OutputState &output
     outputs.rightStickRight = inputs.rt5;
     outputs.rightStickDown = inputs.rt2;
     outputs.rightStickUp = inputs.rt4;
+
+    outputs.dpadLeft = inputs.lf3;
+    outputs.dpadRight = inputs.lf1;
+    outputs.dpadDown = inputs.lf2;
+    outputs.dpadUp = inputs.lt1;
 }
 
 void Smash64::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs) {

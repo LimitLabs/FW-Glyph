@@ -36,19 +36,26 @@ void Melee20Button::UpdateDigitalOutputs(const InputState &inputs, OutputState &
     outputs.select = inputs.mb6;
     outputs.home = inputs.mb5;
     outputs.capture = inputs.mb4;
-    outputs.leftStickClick = inputs.mb3;
-    outputs.rightStickClick = inputs.mb2;
-    outputs.buttonL = inputs.rf9;
+    //outputs.leftStickClick = inputs.mb3;
+    //outputs.rightStickClick = inputs.mb2;
+    //outputs.buttonL = inputs.rf9;
 
+    outputs.dpadUp = 0;
+    outputs.dpadDown = 0;
+    outputs.dpadLeft = 0;
+    outputs.dpadRight = 0;
     // Activate D-Pad layer by holding Mod X + Mod Y or Nunchuk C button.
     if ((inputs.lt1 && inputs.lt2) || inputs.nunchuk_c) {
         outputs.dpadUp = inputs.rt4;
         outputs.dpadDown = inputs.rt2;
         outputs.dpadLeft = inputs.rt3;
         outputs.dpadRight = inputs.rt5;
-    } else {
-        //TODO: dpad buttons
-    }
+    } 
+
+    outputs.dpadUp |= inputs.lt6;
+    outputs.dpadDown |= inputs.lf7;
+    outputs.dpadLeft |= inputs.lf8;
+    outputs.dpadRight |= inputs.lf6;
 
     outputs.leftStickLeft = inputs.lf3;
     outputs.leftStickRight = inputs.lf1;
