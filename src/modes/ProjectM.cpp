@@ -40,9 +40,15 @@ void ProjectM::UpdateDigitalOutputs(const InputState &inputs, OutputState &outpu
     outputs.select = inputs.mb6;
     outputs.home = inputs.mb5;
     outputs.capture = inputs.mb4;
+    /*
     outputs.leftStickClick = inputs.mb3;
     outputs.rightStickClick = inputs.mb2;
     outputs.buttonL = inputs.rf9;
+    */
+    outputs.dpadUp = 0;
+    outputs.dpadDown = 0;
+    outputs.dpadLeft = 0;
+    outputs.dpadRight = 0;
 
     // Activate D-Pad layer by holding Mod X + Mod Y or Nunchuk C button.
     if ((inputs.lt1 && inputs.lt2) || inputs.nunchuk_c) {
@@ -54,7 +60,10 @@ void ProjectM::UpdateDigitalOutputs(const InputState &inputs, OutputState &outpu
 
     // Don't override dpad up if it's already pressed using the MX + MY dpad
     // layer.
-    outputs.dpadUp = outputs.dpadUp || inputs.rf8;
+    outputs.dpadUp |= inputs.rf8;
+    outputs.dpadDown |= inputs.rf7;
+    outputs.dpadLeft |= inputs.lf8;
+    outputs.dpadRight |= inputs.lf6;
 
     outputs.leftStickLeft = inputs.lf3;
     outputs.leftStickRight = inputs.lf1;

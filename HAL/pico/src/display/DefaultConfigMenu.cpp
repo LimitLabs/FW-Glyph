@@ -277,7 +277,7 @@ void DefaultConfigMenu::SetDefaultMode(
     //only required in xinput mode...for now
 
     //rp2040.idleOtherCore();
-    delay(30);
+    delay(100);
 
 /*
     for (size_t i = 0; i < config.communication_backend_configs_count; i++) {
