@@ -168,11 +168,12 @@ DefaultConfigMenu::DefaultConfigMenu(
                     if(config.communication_backend_configs[i].backend_id == COMMS_BACKEND_CONFIGURATOR) {
                         //TODO: maybe use another byte so I don't have to deal with this
                         //rp2040.idleOtherCore();
+                        tud_disconnect();
                         watchdog_hw->scratch[0] = i + 1;
+                        display_backend->UpdateDisplay();
+                        reboot_firmware();
                     }
                 }
-                display_backend->UpdateDisplay();
-                reboot_firmware();
             },
             .smallIcon = bitmap_config_small,
             .largeIcon = bitmap_config_large,
@@ -320,16 +321,26 @@ void DefaultConfigMenu::SetUsbBackend(
         return;
     }
 
+    tud_disconnect();
+    delay(100);
 
-    rp2040.idleOtherCore();
+    //rp2040.idleOtherCore();
     //config.default_backend_config = backend_config_index + 1;
-    //config.default_usb_backend_config = backend_config_index + 1;
+    config.default_usb_backend_config = backend_config_index + 1;
 
+    noInterrupts();
+    if(persistence.SaveConfig(config)) {
+        interrupts();
+        watchdog_hw->scratch[0] = backend_config_index + 1;
+        delay(30);
+        reboot_firmware();
+        delay(11);
+    };
+    interrupts();
     //persistence.SaveConfig(config);
     //do I have to do the scratch shit?
     //watchdog_hw->scratch[0] = 0;// backend_config_index + 1;
-    watchdog_hw->scratch[0] = backend_config_index + 1;
-    reboot_firmware();
+    //reboot_firmware();
 }
 
 void DefaultConfigMenu::SetSocdType(

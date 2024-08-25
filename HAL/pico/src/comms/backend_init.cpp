@@ -250,7 +250,8 @@ backend_config_selector_t get_backend_config_default = [](
             backend_config = config.communication_backend_configs[temp_backend_index - 1];
             if(backend_config.backend_id == COMMS_BACKEND_DINPUT ||
                 backend_config.backend_id == COMMS_BACKEND_XINPUT ||
-                backend_config.backend_id == COMMS_BACKEND_NINTENDO_SWITCH) {
+                backend_config.backend_id == COMMS_BACKEND_NINTENDO_SWITCH ||
+                backend_config.backend_id == COMMS_BACKEND_CONFIGURATOR) {
                 config.default_usb_backend_config = temp_backend_index;
             } else {
                 config.default_backend_config = temp_backend_index;
