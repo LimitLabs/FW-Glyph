@@ -18,33 +18,31 @@ void Smash64::HandleSocd(InputState &inputs) {
 void Smash64::UpdateDigitalOutputs(const InputState &inputs, OutputState &outputs) {
     outputs.a = inputs.rt1;
     outputs.b = inputs.rf1;
-    outputs.x = inputs.rf2;
-    outputs.y = inputs.rf6;
-    outputs.triggerRDigital = inputs.rf3; //R
+    outputs.triggerRDigital = inputs.rf5; //inputs.rf3; //R
 
-    outputs.buttonR = inputs.rf5; //Z
+    outputs.buttonR = inputs.rf3; //inputs.rf5; //Z
 
     outputs.start = inputs.mb7;
     outputs.select = inputs.mb6;
     outputs.home = inputs.mb5;
     outputs.capture = inputs.mb4;
 
-    outputs.triggerLDigital = inputs.rf9; //L
+    outputs.triggerLDigital = inputs.lf4; //inputs.rf9; //L
 
     outputs.leftStickLeft = inputs.lf3;
     outputs.leftStickRight = inputs.lf1;
     outputs.leftStickDown = inputs.lf2;
     outputs.leftStickUp = inputs.rf4;
 
-    outputs.rightStickLeft = inputs.rt3;
-    outputs.rightStickRight = inputs.rt5;
-    outputs.rightStickDown = inputs.rt2;
-    outputs.rightStickUp = inputs.rt4;
+    outputs.rightStickLeft = inputs.lt1;
+    outputs.rightStickRight = inputs.lt2;
+    outputs.rightStickDown = inputs.rf2;
+    outputs.rightStickUp = inputs.rf6;
 
     outputs.dpadLeft = inputs.lf3;
     outputs.dpadRight = inputs.lf1;
     outputs.dpadDown = inputs.lf2;
-    outputs.dpadUp = inputs.lt1;
+    outputs.dpadUp = inputs.lt6;
 }
 
 void Smash64::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs) {
