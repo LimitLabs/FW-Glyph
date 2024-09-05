@@ -46,7 +46,7 @@ jobs:
     - name: Check out specific HayBox revision
       uses: actions/checkout@v4
       with:  
-        repository: 'https://github.com/$HAYBOX_REPO'
+        repository: '$HAYBOX_REPO'
         ref: "$HAYBOX_REVISION"
         token: $PAT
         path: '.'
