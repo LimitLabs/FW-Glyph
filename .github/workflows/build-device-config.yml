@@ -1,6 +1,11 @@
 name: Build device config
 
-on: [workflow_call]
+on: 
+  workflow_call:
+    secrets:
+      PAT: 
+        required: true
+        description: ''
 
 jobs:
   metadata:
