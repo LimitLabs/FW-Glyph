@@ -46,8 +46,8 @@ jobs:
     - name: Check out specific HayBox revision
       uses: actions/checkout@v4
       with:  
-        repository: $HAYBOX_REPO
-        ref: $HAYBOX_REVISION
+        repository: GregTurbo/Haybox-Glyph
+        ref: main
         token: $PAT
         path: '.'
 
