@@ -48,7 +48,7 @@ jobs:
       with:  
         repository: GregTurbo/Haybox-Glyph
         ref: main
-        token: $PAT
+        token: ${{ secrets.PAT }}
         path: '.'
 
     - name: Check out config repo
