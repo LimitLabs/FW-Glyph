@@ -5,6 +5,8 @@
 #include "core/config_utils.hpp"
 #include "core/mode_selection.hpp"
 #include "reboot.hpp"
+#include "LEDTemplates.hpp"
+#include "comms/NeoPixelBackend.hpp"
 
 DefaultConfigMenu::DefaultConfigMenu(
     Config &config,
@@ -189,17 +191,18 @@ DefaultConfigMenu::DefaultConfigMenu(
             ) {
                 display_backend->Clear();
                 Adafruit_GFX *display = &display_backend->_display;
+                
                 display->setCursor(2, 11);
                 display->print("Manual Firmware Update (UF2)");
-
-                /*
-                display->setCursor(2, 50);
-                display->print("Please visit [URL]");
-                display->setCursor(2, 61);
-                display->print("to connect");
-                */
-
                 display_backend->UpdateDisplay();
+
+                //RGB lmao
+                
+                CRGB *ledArray = FastLED.leds();
+                for(int i = 0; i < 76; i++) {
+                    ledArray[i] = bootloaderRGB[i];
+                }
+                FastLED.show();
 
                 reboot_bootloader();
             },

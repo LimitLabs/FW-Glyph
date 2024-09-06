@@ -3,7 +3,7 @@
 
 #include "core/CommunicationBackend.hpp"
 
-#include "rgb/ButtonLocations.h"
+#include "rgb/ButtonLocations.hpp"
 
 #include <FastLED.h>
 #include <config.pb.h>
@@ -115,6 +115,16 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
         }
     }
 
+    //For use before going into modes like ConfigMode and Manual FW mode
+    //where you can't/won't be calling SendReport()
+    virtual void ManualSendReport(CRGB led_map[led_count], uint8_t brightness) {
+        for(int i = 0; i < led_count; i++) {
+            _leds[i] = led_map[i];
+        }
+        FastLED.setBrightness(brightness);
+        FastLED.show();
+    }
+
     virtual void SendReport() {
         // Use timeout to avoid refreshing too fast which results in FastLED library blocking.
         /*
@@ -140,7 +150,7 @@ template <uint8_t data_pin, int led_count> class NeoPixelBackend : public Commun
                 Button button = this->_button_mappings[i];
                 _leds[i] = 0;
             }
-            FastLED.setBrightness(_brightness);
+            FastLED.setBrightness(0);
             FastLED.show();
             return;
         }
