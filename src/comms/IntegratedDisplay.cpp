@@ -11,8 +11,7 @@ IntegratedDisplay::IntegratedDisplay(
     void (*update_display)(),
     const DisplayControls controls,
     DisplayMode **display_modes,
-    size_t display_modes_count,
-    void* led_backend
+    size_t display_modes_count
 )
     : CommunicationBackend(inputs, nullptr, 0),
       _display(display),
@@ -21,8 +20,7 @@ IntegratedDisplay::IntegratedDisplay(
       _controls(controls),
       _controls_array{ controls.back, controls.down, controls.up, controls.enter },
       _display_modes(display_modes),
-      _display_modes_count(display_modes_count),
-      _led_backend(led_backend) {
+      _display_modes_count(display_modes_count) {
     _display.setTextSize(1);
     _display.setTextColor(default_color);
 }
