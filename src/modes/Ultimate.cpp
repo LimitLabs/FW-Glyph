@@ -13,7 +13,7 @@ void Ultimate::UpdateDigitalOutputs(const InputState &inputs, OutputState &outpu
     outputs.x = inputs.rf2;
     outputs.y = inputs.rf6;
     //outputs.buttonL = inputs.rf7;
-    outputs.buttonR = inputs.rf3 || inputs.rf8;
+    outputs.buttonR = inputs.rf3;
     outputs.triggerLDigital = inputs.lf4;
     outputs.triggerRDigital = inputs.rf5;
 
