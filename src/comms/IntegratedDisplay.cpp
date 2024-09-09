@@ -56,24 +56,12 @@ void IntegratedDisplay::ShowSplashScreen(unsigned char* bmp) {
 void IntegratedDisplay::HandleControls(DisplayMode *active_mode) {
     static bool mb1Enabled = true;
     static bool mb4Enabled = true;
-    /*
-    static uint64_t counter = 0;
-    if(_inputs.counter > counter) {
-        _input_timeout_end = make_timeout_time_ms(input_timeout_ms);
-    }
-    counter = _inputs.counter;
 
-    if(time_reached(_input_timeout_end)) {
-        ScanInputs();
-        _input_timeout_end = make_timeout_time_ms(input_timeout_ms);
-    }
-    ScanInputs();
-    */
     if (!time_reached(_button_cooldown_end)) {
         return;
     }
 
-    ScanInputs();
+    //ScanInputs();
 
     for (uint8_t i = 0; i < controls_count; i++) {
         Button button = _controls_array[i];
