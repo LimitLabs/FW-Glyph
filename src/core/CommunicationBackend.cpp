@@ -29,6 +29,7 @@ void CommunicationBackend::ScanInputs() {
     for (size_t i = 0; i < _input_source_count; i++) {
         _input_sources[i]->UpdateInputs(_inputs);
     }
+    _inputs.counter++;
 }
 
 void CommunicationBackend::ScanInputs(InputScanSpeed input_source_filter) {
@@ -38,6 +39,7 @@ void CommunicationBackend::ScanInputs(InputScanSpeed input_source_filter) {
             input_source->UpdateInputs(_inputs);
         }
     }
+    _inputs.counter++;
 }
 
 void CommunicationBackend::ResetOutputs() {

@@ -226,9 +226,10 @@ void ProjectM::UpdateAnalogOutputs(const InputState &inputs, OutputState &output
     uint8_t triggerLAnalog = 0;
     uint8_t triggerRAnalog = 0;
 
+    /*
     if (inputs.rf7) {
         triggerRAnalog = 49;
-    }
+    }*/
 
     // Send lightshield input if we are using Z = lightshield + A macro.
     if (inputs.rf3 && !(inputs.lt1 || _options.true_z_press)) {
