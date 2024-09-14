@@ -38,7 +38,9 @@ void IntegratedDisplay::SendReport() {
 
     _clear_display();
     active_mode->UpdateDisplay(this, _display);
-    _update_display();
+    _update_display();    
+
+
 
     // This is done *after* display update so any side effects of HandleControls are not shown
     // without active_mode also being up-to-date.
@@ -54,9 +56,12 @@ void IntegratedDisplay::ShowSplashScreen(unsigned char* bmp) {
 void IntegratedDisplay::HandleControls(DisplayMode *active_mode) {
     static bool mb1Enabled = true;
     static bool mb4Enabled = true;
+
     if (!time_reached(_button_cooldown_end)) {
         return;
     }
+
+    //ScanInputs();
 
     for (uint8_t i = 0; i < controls_count; i++) {
         Button button = _controls_array[i];

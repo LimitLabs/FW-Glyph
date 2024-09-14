@@ -87,6 +87,8 @@ typedef struct _InputState {
 
     int8_t nunchuk_x = 0;
     int8_t nunchuk_y = 0;
+    
+    uint64_t counter;
 } InputState;
 
 // State describing stick direction at the quadrant level.
@@ -151,6 +153,7 @@ typedef struct _OutputState {
             uint8_t triggerRAnalog;
         };
     };
+
 } OutputState;
 
 #endif

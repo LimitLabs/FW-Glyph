@@ -18,6 +18,7 @@ class IntegratedDisplay : public CommunicationBackend {
   public:
     static constexpr uint8_t controls_count = 4;
     static constexpr uint32_t button_cooldown_ms = 150;
+    static constexpr uint32_t input_timeout_ms = 30;
     static constexpr uint8_t font_width = 4;
     static constexpr uint8_t font_height = 7;
     static constexpr uint8_t default_color = 1;
@@ -45,6 +46,8 @@ class IntegratedDisplay : public CommunicationBackend {
     const DisplayControls _controls;
     const Button _controls_array[controls_count];
     DisplayModeId _display_mode = DISPLAY_MODE_VIEWER;
+
+    absolute_time_t _input_timeout_end = 0;
     #ifdef NDEBUG
     absolute_time_t _button_cooldown_end = 0;
     #else
