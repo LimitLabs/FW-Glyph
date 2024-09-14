@@ -52,10 +52,11 @@ DefaultConfigMenu::DefaultConfigMenu(
         GameModeConfig &mode_config = config.game_mode_configs[i];
         MenuPage::MenuItem &current_option = gamemode_options[gamemode_options_count];
 
-        // Don't show keyboard modes as a gamemode option unless using DInputBackend.
         if (_backends_count > 0 && _backends[0] != nullptr) {
             CommunicationBackendId primary_backend_id = _backends[0]->BackendId();
-            if (primary_backend_id != COMMS_BACKEND_DINPUT &&
+            if ( !(primary_backend_id == COMMS_BACKEND_DINPUT
+                    || primary_backend_id == COMMS_BACKEND_XINPUT
+                    || primary_backend_id == COMMS_BACKEND_NINTENDO_SWITCH) &&
                 mode_config.mode_id == MODE_KEYBOARD) {
                 continue;
             }

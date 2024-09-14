@@ -95,7 +95,7 @@ void ProjectM::UpdateAnalogOutputs(const InputState &inputs, OutputState &output
         outputs
     );
 
-    bool shield_button_pressed = inputs.lf4 || inputs.rf7;
+    bool shield_button_pressed = inputs.lf4 || inputs.rf9;
 
     if (directions.diagonal) {
         if (directions.y == 1) {
@@ -226,10 +226,9 @@ void ProjectM::UpdateAnalogOutputs(const InputState &inputs, OutputState &output
     uint8_t triggerLAnalog = 0;
     uint8_t triggerRAnalog = 0;
 
-    /*
-    if (inputs.rf7) {
+    if (inputs.rf9) {
         triggerRAnalog = 49;
-    }*/
+    }
 
     // Send lightshield input if we are using Z = lightshield + A macro.
     if (inputs.rf3 && !(inputs.lt1 || _options.true_z_press)) {
