@@ -7,6 +7,7 @@
 #include "modes/Melee20Button.hpp"
 #include "modes/ProjectM.hpp"
 #include "modes/RivalsOfAether.hpp"
+#include "modes/Rivals2.hpp"
 #include "modes/Ultimate.hpp"
 #include "modes/64.hpp"
 #include "util/state_util.hpp"
@@ -18,6 +19,7 @@ ProjectM projectm_mode;
 Ultimate ultimate_mode;
 FgcMode fgc_mode;
 RivalsOfAether rivals_mode;
+Rivals2 rivals2_mode;
 CustomKeyboardMode keyboard_mode;
 CustomControllerMode custom_mode;
 Smash64 s64_mode;
@@ -69,6 +71,10 @@ void set_mode(CommunicationBackend *backend, GameModeConfig &mode_config, Config
         case MODE_RIVALS_OF_AETHER:
             rivals_mode.SetConfig(mode_config);
             set_mode(backend, &rivals_mode);
+            break;
+        case MODE_RIVALS2:
+            rivals2_mode.SetConfig(mode_config);
+            set_mode(backend, &rivals2_mode);
             break;
         case MODE_KEYBOARD:
             if (backend->BackendId() != COMMS_BACKEND_DINPUT ||
