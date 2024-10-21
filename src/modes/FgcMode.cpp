@@ -43,7 +43,7 @@ void FgcMode::UpdateDigitalOutputs(const InputState &inputs, OutputState &output
     outputs.buttonL = inputs.rf8;
 }
 
-void FgcMode::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs) {
+void FgcMode::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs, CommunicationBackendId backend_id) {
     OutputState outputBuffer = OutputState();
 
     UpdateDirections(

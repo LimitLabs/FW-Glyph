@@ -11,8 +11,7 @@ class FgcMode : public ControllerMode {
 
   private:
     void UpdateDigitalOutputs(const InputState &inputs, OutputState &outputs);
-    void UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs);
-
+    void UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs, CommunicationBackendId backend_id);
     void HandleSocd(InputState &inputs);
 };
 

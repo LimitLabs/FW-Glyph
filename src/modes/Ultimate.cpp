@@ -1,5 +1,6 @@
 /* Ultimate profile by Taker */
 #include "modes/Ultimate.hpp"
+#include <config.pb.h>
 
 #define ANALOG_STICK_MIN 28
 #define ANALOG_STICK_NEUTRAL 128
@@ -57,7 +58,7 @@ void Ultimate::UpdateDigitalOutputs(const InputState &inputs, OutputState &outpu
     outputs.modY = inputs.lt2;
 }
 
-void Ultimate::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs) {
+void Ultimate::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs, CommunicationBackendId backend_id) {
     // Coordinate calculations to make modifier handling simpler.
     UpdateDirections(
         inputs.lf3, // Left

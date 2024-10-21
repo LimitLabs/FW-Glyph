@@ -1,11 +1,12 @@
 #include "modes/Rivals2.hpp"
 
-#define ANALOG_STICK_MIN 28
+#define ANALOG_STICK_MIN 0
 #define ANALOG_STICK_NEUTRAL 128
-#define ANALOG_STICK_MAX 228
+#define ANALOG_STICK_MAX 255
 
 Rivals2::Rivals2() : ControllerMode() {}
 
+/*
 uint8_t multiplyMag(uint8_t input, float mult) {
     if(input > 128) {
         return 128 + ((input - 128) * mult);
@@ -15,6 +16,7 @@ uint8_t multiplyMag(uint8_t input, float mult) {
     }    
     return 128;
 }
+*/
 
 void Rivals2::UpdateDigitalOutputs(const InputState &inputs, OutputState &outputs) {
 
@@ -74,7 +76,7 @@ void Rivals2::UpdateDigitalOutputs(const InputState &inputs, OutputState &output
     
 }
 
-void Rivals2::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs) {
+void Rivals2::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs, CommunicationBackendId backend_id) {
     OutputState outputBuffer = OutputState();
 
     // Coordinate calculations to make modifier handling simpler.
@@ -97,8 +99,8 @@ void Rivals2::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs
     bool shield_button_pressed = false;
     if (directions.diagonal) {
         // q1/2 = 7000 7000
-        outputBuffer.leftStickX = 128 + (directions.x * 56);
-        outputBuffer.leftStickY = 128 + (directions.y * 56);
+        outputBuffer.leftStickX = 128 + (directions.x * 78); //56
+        outputBuffer.leftStickY = 128 + (directions.y * 78); //56
         // L, R, LS, and MS + q3/4 = 7000 6875 (For vanilla shield drop. Gives 44.5
         // degree wavedash). Also used as default q3/4 diagonal if crouch walk option select is
         // enabled.
@@ -113,12 +115,13 @@ void Rivals2::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs
     if (inputs.lt1) {
         // MX + Horizontal (even if shield is held) = 6625 = 53
         if (directions.horizontal) {
-            outputBuffer.leftStickX = 128 + (directions.x * 53);
+            outputBuffer.leftStickX = 128 + (directions.x * 92); //55
         }
         // MX + Vertical (even if shield is held) = 5375 = 43
         if (directions.vertical) {
-            outputBuffer.leftStickY = 128 + (directions.y * 43);
+            outputBuffer.leftStickY = 128 + (directions.y * 72); //43
         }
+
         if (directions.diagonal && shield_button_pressed) {
             // Use custom airdodge angle if set, otherwise B0XX standard default.
             /*
@@ -128,38 +131,43 @@ void Rivals2::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs
             } else {
             */
                 // MX + L, R, LS, and MS + q1/2/3/4 = 6375 3750 = 51 30
-                outputBuffer.leftStickX = 128 + (directions.x * 51);
-                outputBuffer.leftStickY = 128 + (directions.y * 30);
+                outputBuffer.leftStickX = 128 + (directions.x * 86); //51
+                outputBuffer.leftStickY = 128 + (directions.y * 50); //30
             //}
         }
 
         /* Up B angles */
         if (directions.diagonal && !shield_button_pressed) {
             // 22.9638 - 7375 3125 = 59 25
-            outputBuffer.leftStickX = 128 + (directions.x * 59);
-            outputBuffer.leftStickY = 128 + (directions.y * 25);
+            outputBuffer.leftStickX = 128 + (directions.x * 92);
+            outputBuffer.leftStickY = 128 + (directions.y * 42);
+            if (inputs.rt1) { 
+                outputBuffer.leftStickX = 128 + (directions.x * 60); 
+                outputBuffer.leftStickY = 128 + (directions.y * 53); 
+            }
             // 27.37104 - 7000 3625 (27.38) = 56 29
             if (inputs.rt2) {
-                outputBuffer.leftStickX = 128 + (directions.x * 56);
-                outputBuffer.leftStickY = 128 + (directions.y * 29);
+                outputBuffer.leftStickX = 128 + (directions.x * 78);
+                outputBuffer.leftStickY = 128 + (directions.y * 41);
             }
             // 31.77828 - 7875 4875 (31.76) = 63 39
             if (inputs.rt3) {
-                outputBuffer.leftStickX = 128 + (directions.x * 63);
-                outputBuffer.leftStickY = 128 + (directions.y * 39);
+                outputBuffer.leftStickX = 128 + (directions.x * 88);
+                outputBuffer.leftStickY = 128 + (directions.y * 55);
             }
             // 36.18552 - 7000 5125 (36.21) = 56 41
             if (inputs.rt4) {
-                outputBuffer.leftStickX = 128 + (directions.x * 56);
-                outputBuffer.leftStickY = 128 + (directions.y * 41);
+                outputBuffer.leftStickX = 128 + (directions.x * 78);
+                outputBuffer.leftStickY = 128 + (directions.y * 57);
             }
             // 40.59276 - 6125 5250 (40.6) = 49 42
             if (inputs.rt5) {
-                outputBuffer.leftStickX = 128 + (directions.x * 49);
-                outputBuffer.leftStickY = 128 + (directions.y * 42);
+                outputBuffer.leftStickX = 128 + (directions.x * 69);
+                outputBuffer.leftStickY = 128 + (directions.y * 59);
             }
 
             /* Extended Up B Angles */
+            /*
             if (inputs.rf1) {
                 // 22.9638 - 9125 3875 (23.0) = 73 31
                 outputBuffer.leftStickX = 128 + (directions.x * 73);
@@ -185,6 +193,7 @@ void Rivals2::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs
                     outputBuffer.leftStickY = 128 + (directions.y * 43);
                 }
             }
+            */
         }
 
         // Angled fsmash
@@ -194,65 +203,52 @@ void Rivals2::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs
             outputBuffer.rightStickX = 128 + (directions.cx * 68);
             outputBuffer.rightStickY = 128 + (directions.y * 42);
         }*/
-        if(!inputs.lt2) {
-            multiplyMag(outputBuffer.leftStickX, 1.2);
-            multiplyMag(outputBuffer.leftStickY, 1.2);
-        }
     }
 
     /* Mod Y */
     if (inputs.lt2) {
         // MY + Horizontal (even if shield is held) = 3375 = 27
         if (directions.horizontal) {
-            outputBuffer.leftStickX = 128 + (directions.x * 27);
+            outputBuffer.leftStickX = 128 + (directions.x * 76);
         }
         // MY + Vertical (even if shield is held) = 7375 = 59
         if (directions.vertical) {
-            outputBuffer.leftStickY = 128 + (directions.y * 59);
+            outputBuffer.leftStickY = 128 + (directions.y * 71);
         }
         if (directions.diagonal && shield_button_pressed) {
             // MY + L, R, LS, and MS + q1/2 = 4750 8750 = 38 70
-            outputBuffer.leftStickX = 128 + (directions.x * 38);
-            outputBuffer.leftStickY = 128 + (directions.y * 70);
-            // MY + L, R, LS, and MS + q3/4 = 5000 8500 = 40 68
-            if (directions.y == -1) {
-                outputBuffer.leftStickX = 128 + (directions.x * 40);
-                outputBuffer.leftStickY = 128 + (directions.y * 68);
-            }
-        }
-
-        // Turnaround neutral B nerf
-        if (inputs.rf1) {
-            outputBuffer.leftStickX = 128 + (directions.x * 80);
+            outputBuffer.leftStickX = 128 + (directions.x * 106);
+            outputBuffer.leftStickY = 128 + (directions.y * 84);
         }
 
         /* Up B angles */
         if (directions.diagonal && !shield_button_pressed) {
             // 67.0362 - 3125 7375 = 25 59
-            outputBuffer.leftStickX = 128 + (directions.x * 25);
-            outputBuffer.leftStickY = 128 + (directions.y * 59);
+            outputBuffer.leftStickX = 128 + (directions.x * 51);
+            outputBuffer.leftStickY = 128 + (directions.y * 84);
             // 62.62896 - 3625 7000 (62.62) = 29 56
             if (inputs.rt2) {
-                outputBuffer.leftStickX = 128 + (directions.x * 29);
-                outputBuffer.leftStickY = 128 + (directions.y * 56);
+                outputBuffer.leftStickX = 128 + (directions.x * 41);
+                outputBuffer.leftStickY = 128 + (directions.y * 78);
             }
             // 58.22172 - 4875 7875 (58.24) = 39 63
             if (inputs.rt3) {
-                outputBuffer.leftStickX = 128 + (directions.x * 39);
-                outputBuffer.leftStickY = 128 + (directions.y * 63);
+                outputBuffer.leftStickX = 128 + (directions.x * 55);
+                outputBuffer.leftStickY = 128 + (directions.y * 88);
             }
             // 53.81448 - 5125 7000 (53.79) = 41 56
             if (inputs.rt4) {
-                outputBuffer.leftStickX = 128 + (directions.x * 41);
-                outputBuffer.leftStickY = 128 + (directions.y * 56);
+                outputBuffer.leftStickX = 128 + (directions.x * 57);
+                outputBuffer.leftStickY = 128 + (directions.y * 78);
             }
             // 49.40724 - 6375 7625 (50.10) = 51 61
             if (inputs.rt5) {
-                outputBuffer.leftStickX = 128 + (directions.x * 51);
-                outputBuffer.leftStickY = 128 + (directions.y * 61);
+                outputBuffer.leftStickX = 128 + (directions.x * 71);
+                outputBuffer.leftStickY = 128 + (directions.y * 85);
             }
 
             /* Extended Up B Angles */
+            /*
             if (inputs.rf1) {
                 // 67.0362 - 3875 9125 = 31 73
                 outputBuffer.leftStickX = 128 + (directions.x * 31);
@@ -278,21 +274,19 @@ void Rivals2::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs
                     outputBuffer.leftStickY = 128 + (directions.y * 57);
                 }
             }
-        }
-        if(!inputs.lt1) {
-            multiplyMag(outputBuffer.leftStickX, 2);
-            multiplyMag(outputBuffer.leftStickY, 1.2);
+            */
         }
     }
 
     // C-stick ASDI Slideoff angle overrides any other C-stick modifiers (such as
     // angled fsmash).
+    /*
     if (directions.cx != 0 && directions.cy != 0) {
         // 5250 8500 = 42 68
         outputBuffer.rightStickX = 128 + (directions.cx * 42);
         outputBuffer.rightStickY = 128 + (directions.cy * 68);
     }
-
+    */
     // Horizontal SOCD overrides X-axis modifiers (for ledgedash maximum jump
     // trajectory).
     /*
@@ -334,10 +328,10 @@ void Rivals2::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs
         outputBuffer.leftStickY = inputs.nunchuk_y;
     }
 
-    outputs.leftStickX = multiplyMag(outputBuffer.leftStickX, 1.4);
-    outputs.leftStickY = multiplyMag(outputBuffer.leftStickY, 1.4);
-    outputs.rightStickX = multiplyMag(outputBuffer.rightStickX, 1.4);
-    outputs.rightStickY = multiplyMag(outputBuffer.rightStickY, 1.4);
+    outputs.leftStickX = outputBuffer.leftStickX;
+    outputs.leftStickY = outputBuffer.leftStickY;
+    outputs.rightStickX = outputBuffer.rightStickX;
+    outputs.rightStickY = outputBuffer.rightStickY;
     outputs.triggerLAnalog = outputBuffer.triggerLAnalog;
     outputs.triggerRAnalog = outputBuffer.triggerRAnalog;
 }

@@ -13,8 +13,7 @@ class Smash64 : public ControllerMode {
 
   protected:
     void UpdateDigitalOutputs(const InputState &inputs, OutputState &outputs);
-    void UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs);
-
+    void UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs, CommunicationBackendId backend_id);
   private:
     void HandleSocd(InputState &inputs);
 };

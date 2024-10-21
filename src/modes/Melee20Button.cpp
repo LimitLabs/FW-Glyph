@@ -72,7 +72,7 @@ void Melee20Button::UpdateDigitalOutputs(const InputState &inputs, OutputState &
     
 }
 
-void Melee20Button::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs) {
+void Melee20Button::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs, CommunicationBackendId backend_id) {
     OutputState outputBuffer = OutputState();
 
     // Coordinate calculations to make modifier handling simpler.

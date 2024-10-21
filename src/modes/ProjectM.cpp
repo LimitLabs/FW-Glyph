@@ -79,7 +79,7 @@ void ProjectM::UpdateDigitalOutputs(const InputState &inputs, OutputState &outpu
     outputs.modY = inputs.lt2;
 }
 
-void ProjectM::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs) {
+void ProjectM::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs, CommunicationBackendId backend_id) {
     UpdateDirections(
         inputs.lf3, // Left
         inputs.lf1, // Right

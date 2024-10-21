@@ -45,7 +45,7 @@ void Smash64::UpdateDigitalOutputs(const InputState &inputs, OutputState &output
     outputs.dpadUp = inputs.lt6;
 }
 
-void Smash64::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs) {
+void Smash64::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs, CommunicationBackendId backend_id) {
     OutputState outputBuffer = OutputState();
 
     // Coordinate calculations to make modifier handling simpler.
