@@ -1,12 +1,14 @@
 #include "display/DefaultConfigMenu.hpp"
 #include "display/ConfigMenuAssets/GlyphMenuBitmaps.h"
-
+#include "tempfix.h"
 #include "core/Persistence.hpp"
 #include "core/config_utils.hpp"
 #include "core/mode_selection.hpp"
 #include "reboot.hpp"
 #include "LEDTemplates.hpp"
 #include "comms/NeoPixelBackend.hpp"
+
+bool stopIdling = false;
 
 DefaultConfigMenu::DefaultConfigMenu(
     Config &config,
@@ -304,6 +306,7 @@ void DefaultConfigMenu::SetDefaultMode(
     }
     set_mode(display_backend, config.game_mode_configs[mode_config_index], config);
     //rp2040.idleOtherCore();
+    stopIdling = true;
     noInterrupts();
     if(persistence.SaveConfig(config)) {
         interrupts();

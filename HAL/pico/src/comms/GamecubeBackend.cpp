@@ -1,5 +1,5 @@
 #include "comms/GamecubeBackend.hpp"
-
+#include "tempfix.h"
 #include "core/InputSource.hpp"
 
 #include <GamecubeConsole.hpp>
@@ -35,7 +35,11 @@ void  __no_inline_not_in_flash_func(GamecubeBackend::SendReport()) {
         ScanInputs(InputScanSpeed::FAST);
         pollTime = _gamecube.WaitForPollStart();
     }
-    rp2040.idleOtherCore();
+    // Temporary fix to prevent a deadlock that happens when changing modes
+    // When changing modes using core1, calling persistence.SaveConfig will idle core0.
+    // That command combined with this command will cause both cores to idle.
+    if (!stopIdling)
+        rp2040.idleOtherCore();
 
     // Update fast inputs in response to poll.
 
