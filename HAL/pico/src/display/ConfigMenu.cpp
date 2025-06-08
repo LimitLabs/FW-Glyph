@@ -127,6 +127,13 @@ void ConfigMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &displa
     display.setTextWrap(false);
 
     if(_current_menu_page == _top_level_page) {
+
+        // As far as I can tell, this variable is only used for scrolling
+        // the screen on the profile selection menu. Resetting it when the
+        // main menu is loaded is needed otherwise it will crash when going
+        // back to the main menu after scrolling the screen.
+        _current_menu_offset = 0;
+
         display.drawBitmap(0, 0, bitmap_glyph_menu_base, 128, 64, 1);
         uint8_t margin = 2;
         bool usb = false;
