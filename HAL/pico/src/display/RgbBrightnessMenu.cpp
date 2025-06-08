@@ -11,14 +11,29 @@ DisplayModeId RgbBrightnessMenu::GetId() {
 }
 
 uint8_t RGBuiRange(uint8_t backend_range) { 
-    uint8_t output = (backend_range - (backend_range % 25)) / 25;
-    if(output > 3) return 4;
-    return output; 
+    if (backend_range == 255)
+        return 4;
+    else if (backend_range == 30)
+        return 3;
+    else if (backend_range == 20)
+        return 2;
+    else if (backend_range == 10)
+        return 1;
+    else
+        return 0;
 }
 
 uint8_t RGBBackendRange(uint8_t ui_range) {
-    if(ui_range == 4) return 255;
-    return ui_range * 25;
+    if(ui_range == 4)
+        return 255;
+    else if (ui_range == 3)
+        return 30;
+    else if (ui_range == 2)
+        return 20;
+    else if (ui_range == 1)
+        return 10;
+    else
+        return 0;
 }
 
 void RgbBrightnessMenu::HandleControls(
