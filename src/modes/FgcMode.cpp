@@ -49,7 +49,7 @@ void FgcMode::UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs
     UpdateDirections(
         inputs.lf8, // Left
         inputs.lf6, // Right
-        inputs.lf5, // Down
+        inputs.lf7, // Down
         inputs.lt6, // Up
         inputs.rt3, // C-Left
         inputs.rt5, // C-Right

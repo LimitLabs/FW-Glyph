@@ -41,10 +41,11 @@ void RivalsOfAether::UpdateDigitalOutputs(const InputState &inputs, OutputState 
         outputs.dpadRight = inputs.rt5;
     }
 
-    outputs.dpadLeft |= inputs.lf3;
-    outputs.dpadRight |= inputs.lf1;
-    outputs.dpadDown |= inputs.lf2;
-    outputs.dpadUp |= inputs.lt1;
+    // Not sure why this was added
+    // outputs.dpadLeft |= inputs.lf3;
+    // outputs.dpadRight |= inputs.lf1;
+    // outputs.dpadDown |= inputs.lf2;
+    // outputs.dpadUp |= inputs.lt1;
 
     outputs.leftStickLeft = inputs.lf3;
     outputs.leftStickRight = inputs.lf1;
