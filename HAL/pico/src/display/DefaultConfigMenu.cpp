@@ -1,14 +1,11 @@
 #include "display/DefaultConfigMenu.hpp"
 #include "display/ConfigMenuAssets/GlyphMenuBitmaps.h"
-#include "tempfix.h"
 #include "core/Persistence.hpp"
 #include "core/config_utils.hpp"
 #include "core/mode_selection.hpp"
 #include "reboot.hpp"
 #include "LEDTemplates.hpp"
 #include "comms/NeoPixelBackend.hpp"
-
-bool stopIdling = false;
 
 DefaultConfigMenu::DefaultConfigMenu(
     Config &config,
@@ -295,6 +292,8 @@ void DefaultConfigMenu::SetDefaultMode(
     }
 */
     watchdog_hw->scratch[0] = 0;
+
+    /*
     for (size_t i = 0; i < config.communication_backend_configs_count; i++) {
         config.communication_backend_configs[i].default_mode_config = mode_config_index + 1;
     }
@@ -305,16 +304,19 @@ void DefaultConfigMenu::SetDefaultMode(
         set_mode(config_menu->_backends[i], config.game_mode_configs[mode_config_index], config);
     }
     set_mode(display_backend, config.game_mode_configs[mode_config_index], config);
+    */
+
     //rp2040.idleOtherCore();
-    stopIdling = true;
-    noInterrupts();
-    if(persistence.SaveConfig(config)) {
-        interrupts();
+
+    watchdog_hw->scratch[0] = mode_config_index + 1;
+    //noInterrupts();
+    //if(persistence.SaveConfig(config)) {
+        //interrupts();
         delay(30);
         reboot_firmware();
         delay(11);
-    };
-    interrupts();
+    //};
+    //interrupts();
 }
 
 void DefaultConfigMenu::SetUsbBackend(
@@ -331,19 +333,21 @@ void DefaultConfigMenu::SetUsbBackend(
     tud_disconnect();
     delay(100);
 
+
+    watchdog_hw->scratch[1] = 0;
     //rp2040.idleOtherCore();
     //config.default_backend_config = backend_config_index + 1;
-    config.default_usb_backend_config = backend_config_index + 1;
+    //config.default_usb_backend_config = backend_config_index + 1;
 
-    noInterrupts();
-    if(persistence.SaveConfig(config)) {
-        interrupts();
+    //noInterrupts();
+    //if(persistence.SaveConfig(config)) {
+        //interrupts();
         watchdog_hw->scratch[0] = backend_config_index + 1;
         delay(30);
         reboot_firmware();
         delay(11);
-    };
-    interrupts();
+    //};
+    //interrupts();
     //persistence.SaveConfig(config);
     //do I have to do the scratch shit?
     //watchdog_hw->scratch[0] = 0;// backend_config_index + 1;

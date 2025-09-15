@@ -117,6 +117,18 @@ size_t initialize_backends(
         );
     }
 
+    if(watchdog_caused_reboot() && watchdog_hw->scratch[1] > 0) {
+        backend_config.default_mode_config = watchdog_hw->scratch[1];
+        for (size_t i = 0; i < config.communication_backend_configs_count; i++) {
+            config.communication_backend_configs[i].default_mode_config = watchdog_hw->scratch[1];
+        }
+        while(1) {
+            if(persistence.SaveConfig(config)) {
+                break;
+            }
+        }
+    }
+
     if (backend_config.default_mode_config > 0) {
         GameModeConfig &mode_config =
             config.game_mode_configs[backend_config.default_mode_config - 1];
@@ -256,7 +268,9 @@ backend_config_selector_t get_backend_config_default = [](
             } else {
                 config.default_backend_config = temp_backend_index;
             }
-            //persistence.SaveConfig(config);
+            if(backend_config.backend_id != COMMS_BACKEND_CONFIGURATOR) {
+                persistence.SaveConfig(config);
+            }
             //config.default_usb_backend_config = temp_backend_index;
             //config.default_backend_config = temp_backend_index;
 

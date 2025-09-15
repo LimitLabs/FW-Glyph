@@ -1,5 +1,4 @@
 #include "comms/N64Backend.hpp"
-#include "tempfix.h"
 #include "core/InputSource.hpp"
 
 #include <N64Console.hpp>
@@ -36,11 +35,7 @@ void __no_inline_not_in_flash_func(N64Backend::SendReport()) {
         pollTime = _n64.WaitForPoll();
     };
 
-    // Temporary fix to prevent a deadlock that happens when changing modes
-    // When changing modes using core1, calling persistence.SaveConfig will idle core0.
-    // That command combined with this command will cause both cores to idle.
-    if (!stopIdling)
-        rp2040.idleOtherCore();
+    rp2040.idleOtherCore();
 
     // Update fast inputs in response to poll.
 
