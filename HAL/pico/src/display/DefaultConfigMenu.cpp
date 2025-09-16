@@ -308,7 +308,7 @@ void DefaultConfigMenu::SetDefaultMode(
 
     //rp2040.idleOtherCore();
 
-    watchdog_hw->scratch[0] = mode_config_index + 1;
+    watchdog_hw->scratch[1] = mode_config_index + 1;
     //noInterrupts();
     //if(persistence.SaveConfig(config)) {
         //interrupts();
