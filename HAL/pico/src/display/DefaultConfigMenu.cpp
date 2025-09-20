@@ -281,7 +281,7 @@ void DefaultConfigMenu::SetDefaultMode(
     //only required in xinput mode...for now
 
     //rp2040.idleOtherCore();
-    delay(100);
+    delay(500);
 
 /*
     for (size_t i = 0; i < config.communication_backend_configs_count; i++) {
@@ -331,7 +331,7 @@ void DefaultConfigMenu::SetUsbBackend(
     }
 
     tud_disconnect();
-    delay(100);
+    delay(500);
 
 
     watchdog_hw->scratch[1] = 0;
