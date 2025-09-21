@@ -3,6 +3,7 @@
 
 #include "core/CommunicationBackend.hpp"
 #include "display/DisplayMode.hpp"
+#include "core/state.hpp"
 
 #include <Adafruit_GFX.h>
 #include <config.pb.h>
@@ -30,7 +31,10 @@ class IntegratedDisplay : public CommunicationBackend {
         void (*update_display)(),
         const DisplayControls controls,
         DisplayMode **display_modes,
-        size_t display_modes_count
+        size_t display_modes_count,
+        const Button *matrix,
+        size_t matrix_rows,
+        size_t matrix_cols
     );
     ~IntegratedDisplay();
     virtual void SendReport();
@@ -57,6 +61,9 @@ class IntegratedDisplay : public CommunicationBackend {
   private:
     DisplayMode **_display_modes;
     size_t _display_modes_count;
+    const Button *_matrix;
+    size_t _matrix_rows;
+    size_t _matrix_cols;
 
     void HandleControls(DisplayMode *active_mode);
 

@@ -83,6 +83,26 @@ DefaultConfigMenu::DefaultConfigMenu(
         .items_count = gamemode_options_count,
     };
 
+    /* Build "Gaming" page */
+    static MenuPage::MenuItem gaming_options[] = {
+        {
+            .text = "Notes",
+            .action = [](
+                IntegratedDisplay *display_backend,
+                ConfigMenu *menu,
+                Config &config,
+                uint8_t key
+            ) {
+                display_backend->SetDisplayMode(DISPLAY_MODE_WORD_PROCESSOR);
+            },
+        },
+    };
+
+    static MenuPage gaming_page = {
+        .items = gaming_options,
+        .items_count = sizeof(gaming_options) / sizeof(MenuPage::MenuItem),
+    };
+
     /* Build SOCD types page */
     static MenuPage::MenuItem socd_options[_SocdType_MAX] = {};
     for (uint8_t socd_type = SOCD_NEUTRAL; socd_type < _SocdType_ARRAYSIZE; socd_type++) {
@@ -214,19 +234,8 @@ DefaultConfigMenu::DefaultConfigMenu(
             .usb = true,
         },
         {
-            .text = "gameing.(not yet impl)",
-            .action = [](
-                IntegratedDisplay *display_backend,
-                ConfigMenu *menu,
-                Config &config,
-                uint8_t key
-            ) {
-                /*
-                display_backend->Clear();
-                display_backend->UpdateDisplay();
-                display_backend->SetDisplayMode(DISPLAY_MODE_ABOUT);
-                */
-            },
+            .text = "Gaming",
+            .page = &gaming_page,
             .smallIcon = bitmap_gameing_small,
             .largeIcon = bitmap_gameing_large,
             .usb = false,
@@ -259,6 +268,7 @@ DefaultConfigMenu::DefaultConfigMenu(
 
     _usb_backends_page.parent = _top_level_page;
     _gamemode_options_page.parent = _top_level_page;
+    gaming_page.parent = _top_level_page;
     //socd_page.parent = _top_level_page;
 
     // Set initial page.
