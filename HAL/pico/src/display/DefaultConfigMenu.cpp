@@ -18,7 +18,7 @@ DefaultConfigMenu::DefaultConfigMenu(
     : ConfigMenu(config, backends, backends_count) {
     /* Build default USB backends page */
     MenuPage::MenuItem *usb_backend_options =
-        new MenuPage::MenuItem[config.communication_backend_configs_count];
+        new MenuPage::MenuItem[config.communication_backend_configs_count + 1];
 
     size_t usb_backend_options_count = 0;
     for (size_t i = 0; i < config.communication_backend_configs_count; i++) {
@@ -38,6 +38,21 @@ DefaultConfigMenu::DefaultConfigMenu(
         );
         current_option.key = i;
         current_option.action = &SetUsbBackend;
+        usb_backend_options_count++;
+    }
+
+    // Append Notes entry to USB Mode page
+    {
+        MenuPage::MenuItem &notes_option = usb_backend_options[usb_backend_options_count];
+        strlcpy(notes_option.text, "Notes", sizeof(notes_option.text));
+        notes_option.action = [](
+            IntegratedDisplay *display_backend,
+            ConfigMenu *menu,
+            Config &config,
+            uint8_t key
+        ) {
+            display_backend->SetDisplayMode(DISPLAY_MODE_WORD_PROCESSOR);
+        };
         usb_backend_options_count++;
     }
 
@@ -81,26 +96,6 @@ DefaultConfigMenu::DefaultConfigMenu(
     _gamemode_options_page = {
         .items = gamemode_options,
         .items_count = gamemode_options_count,
-    };
-
-    /* Build "Gaming" page */
-    static MenuPage::MenuItem gaming_options[] = {
-        {
-            .text = "Notes",
-            .action = [](
-                IntegratedDisplay *display_backend,
-                ConfigMenu *menu,
-                Config &config,
-                uint8_t key
-            ) {
-                display_backend->SetDisplayMode(DISPLAY_MODE_WORD_PROCESSOR);
-            },
-        },
-    };
-
-    static MenuPage gaming_page = {
-        .items = gaming_options,
-        .items_count = sizeof(gaming_options) / sizeof(MenuPage::MenuItem),
     };
 
     /* Build SOCD types page */
@@ -234,13 +229,6 @@ DefaultConfigMenu::DefaultConfigMenu(
             .usb = true,
         },
         {
-            .text = "Gaming",
-            .page = &gaming_page,
-            .smallIcon = bitmap_gameing_small,
-            .largeIcon = bitmap_gameing_large,
-            .usb = false,
-        },
-        {
             .text = ".About",
             .action = [](
                 IntegratedDisplay *display_backend,
@@ -268,7 +256,6 @@ DefaultConfigMenu::DefaultConfigMenu(
 
     _usb_backends_page.parent = _top_level_page;
     _gamemode_options_page.parent = _top_level_page;
-    gaming_page.parent = _top_level_page;
     //socd_page.parent = _top_level_page;
 
     // Set initial page.
@@ -341,23 +328,18 @@ void DefaultConfigMenu::SetUsbBackend(
     tud_disconnect();
     delay(100);
 
-    //rp2040.idleOtherCore();
-    //config.default_backend_config = backend_config_index + 1;
-    config.default_usb_backend_config = backend_config_index + 1;
+    // Set specific backend for all configs.
+    DefaultConfigMenu *config_menu = (DefaultConfigMenu *)menu;
+    for (size_t i = 0; i < config_menu->_backends_count; i++) {
+        if (config_menu->_backends[i] != nullptr) {
+            config_menu->_backends[i]->SetGameMode(config_menu->_backends[i]->CurrentGameMode());
+        }
+    }
 
-    noInterrupts();
-    if(persistence.SaveConfig(config)) {
-        interrupts();
-        watchdog_hw->scratch[0] = backend_config_index + 1;
-        delay(30);
-        reboot_firmware();
-        delay(11);
-    };
-    interrupts();
-    //persistence.SaveConfig(config);
-    //do I have to do the scratch shit?
-    //watchdog_hw->scratch[0] = 0;// backend_config_index + 1;
-    //reboot_firmware();
+    watchdog_hw->scratch[0] = backend_config_index + 1;
+    //rp2040.idleOtherCore();
+    persistence.SaveConfig(config);
+    reboot_firmware();
 }
 
 void DefaultConfigMenu::SetSocdType(
@@ -366,15 +348,22 @@ void DefaultConfigMenu::SetSocdType(
     Config &config,
     uint8_t socd_type
 ) {
-    if (socd_type <= SOCD_UNSPECIFIED || socd_type > _SocdType_MAX) {
+    if (socd_type < 1 || socd_type >= _SocdType_ARRAYSIZE) {
         return;
     }
 
-    // Overwrite SOCD type for all SOCD pairs of current gamemode's config.
-    GameModeConfig *mode_config = display_backend->CurrentGameMode()->GetConfig();
-    if (mode_config != nullptr) {
-        for (size_t i = 0; i < mode_config->socd_pairs_count; i++) {
-            mode_config->socd_pairs[i].socd_type = (SocdType)socd_type;
-        }
+    for (size_t i = 0; i < config.game_mode_configs_count; i++) {
+        config.game_mode_configs[i].socd_type = (SocdType)socd_type;
     }
+
+    DefaultConfigMenu *config_menu = (DefaultConfigMenu *)menu;
+    for (size_t i = 0; i < config_menu->_backends_count; i++) {
+        set_mode(config_menu->_backends[i], *display_backend->CurrentGameMode(), config);
+    }
+    set_mode(display_backend, *display_backend->CurrentGameMode(), config);
+
+    if(persistence.SaveConfig(config)) {
+        delay(150);
+        reboot_firmware();
+    };
 }
