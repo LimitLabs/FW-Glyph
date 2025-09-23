@@ -65,7 +65,7 @@ constexpr const char *backend_name(CommunicationBackendId backend_id) {
         case COMMS_BACKEND_SNES:
             return "SNES";
         case COMMS_BACKEND_NINTENDO_SWITCH:
-            return "Console";
+            return "Switch";
         case COMMS_BACKEND_CONFIGURATOR:
             return "Configurator";
         default:

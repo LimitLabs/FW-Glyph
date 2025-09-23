@@ -1,5 +1,4 @@
 #include "comms/SnesBackend.hpp"
-#include "tempfix.h"
 
 SnesBackend::SnesBackend(
     InputState &inputs,
@@ -37,11 +36,7 @@ void SnesBackend::SendReport() {
     // Wait until latch is high
     while (!gpio_get(_latch_pin));
 
-    // Temporary fix to prevent a deadlock that happens when changing modes
-    // When changing modes using core1, calling persistence.SaveConfig will idle core0.
-    // That command combined with this command will cause both cores to idle.
-    if (!stopIdling)
-        rp2040.idleOtherCore();
+    rp2040.idleOtherCore();
 
     // Wait till latch is no longer high
     while (gpio_get(_latch_pin));
