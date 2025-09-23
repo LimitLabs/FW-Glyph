@@ -4,8 +4,10 @@
 #include "core/config_utils.hpp"
 #include "util/state_util.hpp"
 
-#include "../../config/glyph-config/glyph_protoB/include/matrix_definition.hpp"
+#include <config.pb.h>
 #include <map>
+
+#define NA BTN_UNSPECIFIED
 
 namespace {
     struct KeyState {
