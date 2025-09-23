@@ -229,6 +229,24 @@ DefaultConfigMenu::DefaultConfigMenu(
             .usb = true,
         },
         {
+            .text = "Gaming (coming soon)",
+            .action = [](
+                IntegratedDisplay *display_backend,
+                ConfigMenu *menu,
+                Config &config,
+                uint8_t key
+            ) {
+                /*
+                display_backend->Clear();
+                display_backend->UpdateDisplay();
+                display_backend->SetDisplayMode(DISPLAY_MODE_ABOUT);
+                */
+            },
+            .smallIcon = bitmap_gameing_small,
+            .largeIcon = bitmap_gameing_large,
+            .usb = false,
+        },
+        {
             .text = ".About",
             .action = [](
                 IntegratedDisplay *display_backend,
@@ -328,18 +346,23 @@ void DefaultConfigMenu::SetUsbBackend(
     tud_disconnect();
     delay(100);
 
-    // Set specific backend for all configs.
-    DefaultConfigMenu *config_menu = (DefaultConfigMenu *)menu;
-    for (size_t i = 0; i < config_menu->_backends_count; i++) {
-        if (config_menu->_backends[i] != nullptr) {
-            config_menu->_backends[i]->SetGameMode(config_menu->_backends[i]->CurrentGameMode());
-        }
-    }
-
-    watchdog_hw->scratch[0] = backend_config_index + 1;
     //rp2040.idleOtherCore();
-    persistence.SaveConfig(config);
-    reboot_firmware();
+    //config.default_backend_config = backend_config_index + 1;
+    config.default_usb_backend_config = backend_config_index + 1;
+
+    noInterrupts();
+    if(persistence.SaveConfig(config)) {
+        interrupts();
+        watchdog_hw->scratch[0] = backend_config_index + 1;
+        delay(30);
+        reboot_firmware();
+        delay(11);
+    };
+    interrupts();
+    //persistence.SaveConfig(config);
+    //do I have to do the scratch shit?
+    //watchdog_hw->scratch[0] = 0;// backend_config_index + 1;
+    //reboot_firmware();
 }
 
 void DefaultConfigMenu::SetSocdType(
@@ -348,22 +371,15 @@ void DefaultConfigMenu::SetSocdType(
     Config &config,
     uint8_t socd_type
 ) {
-    if (socd_type < 1 || socd_type >= _SocdType_ARRAYSIZE) {
+    if (socd_type <= SOCD_UNSPECIFIED || socd_type > _SocdType_MAX) {
         return;
     }
 
-    for (size_t i = 0; i < config.game_mode_configs_count; i++) {
-        config.game_mode_configs[i].socd_type = (SocdType)socd_type;
+    // Overwrite SOCD type for all SOCD pairs of current gamemode's config.
+    GameModeConfig *mode_config = display_backend->CurrentGameMode()->GetConfig();
+    if (mode_config != nullptr) {
+        for (size_t i = 0; i < mode_config->socd_pairs_count; i++) {
+            mode_config->socd_pairs[i].socd_type = (SocdType)socd_type;
+        }
     }
-
-    DefaultConfigMenu *config_menu = (DefaultConfigMenu *)menu;
-    for (size_t i = 0; i < config_menu->_backends_count; i++) {
-        set_mode(config_menu->_backends[i], *display_backend->CurrentGameMode(), config);
-    }
-    set_mode(display_backend, *display_backend->CurrentGameMode(), config);
-
-    if(persistence.SaveConfig(config)) {
-        delay(150);
-        reboot_firmware();
-    };
 }
