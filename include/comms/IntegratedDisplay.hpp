@@ -43,6 +43,7 @@ class IntegratedDisplay : public CommunicationBackend {
     void Clear();
     void UpdateDisplay();
     Adafruit_GFX &_display;
+    DisplayModeId CurrentDisplayMode() const { return _display_mode; };
 
   protected:
     void (*_clear_display)();

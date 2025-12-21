@@ -20,12 +20,29 @@
 #include "core/InputSource.hpp"
 #include "core/Persistence.hpp"
 #include "reboot.hpp"
+#include "hardware/structs/watchdog.h"
+#include "hardware/sync.h"
+#include "pico/lock_core.h"
 #include "arduino/Adafruit_USBD_Device.h"
 
 
 #include <pb_arduino.h>
 #include <pb_decode.h>
 #include <pb_encode.h>
+
+// Minimal cross-core flag with a fixed spinlock
+volatile bool g_config_saved_flag = false;
+volatile bool g_in_config_mode = false;
+spin_lock_t *g_config_saved_lock = nullptr;
+static inline void init_config_saved_lock_once() {
+	if (g_config_saved_lock != nullptr) return;
+	uint32_t irq_state = save_and_disable_interrupts();
+	if (g_config_saved_lock == nullptr) {
+		const uint lock_num = 31; // fixed spinlock id for this flag
+		g_config_saved_lock = spin_lock_init(lock_num);
+	}
+	restore_interrupts(irq_state);
+}
 
 ConfiguratorBackend::ConfiguratorBackend(
     InputState &inputs,
@@ -270,6 +287,12 @@ bool ConfiguratorBackend::HandleSetConfig() {
         WritePacket(CMD_ERROR, (uint8_t *)errmsg, sizeof(errmsg));
         return false;
     }
+
+    // Signal other core: set flag under spinlock (only on successful save)
+    init_config_saved_lock_once();
+    uint32_t save = spin_lock_blocking(g_config_saved_lock);
+    g_config_saved_flag = true;
+    spin_unlock(g_config_saved_lock, save);
 
     WritePacket(CMD_SUCCESS, nullptr, 0);
     return true;
