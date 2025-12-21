@@ -6,6 +6,7 @@
 #include "reboot.hpp"
 #include "LEDTemplates.hpp"
 #include "comms/NeoPixelBackend.hpp"
+#include "img/update.hpp"
 
 DefaultConfigMenu::DefaultConfigMenu(
     Config &config,
@@ -207,8 +208,8 @@ DefaultConfigMenu::DefaultConfigMenu(
                 display_backend->Clear();
                 Adafruit_GFX *display = &display_backend->_display;
                 
-                display->setCursor(2, 11);
-                display->print("Manual Firmware Update (UF2)");
+                // Draw update splash image (128x64 mono)
+                display->drawBitmap(0, 0, Bitmap_Update, 128, 64, 1);
                 display_backend->UpdateDisplay();
 
                 //RGB lmao
