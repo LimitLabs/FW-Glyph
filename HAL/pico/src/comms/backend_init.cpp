@@ -122,10 +122,8 @@ size_t initialize_backends(
         for (size_t i = 0; i < config.communication_backend_configs_count; i++) {
             config.communication_backend_configs[i].default_mode_config = watchdog_hw->scratch[1];
         }
-        while(1) {
-            if(persistence.SaveConfig(config)) {
-                break;
-            }
+        if(!persistence.SaveConfig(config)) {
+            //this is bad
         }
     }
 
