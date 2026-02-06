@@ -23,6 +23,7 @@
 #include "hardware/structs/watchdog.h"
 #include "hardware/sync.h"
 #include "pico/lock_core.h"
+#include "core/LockState.hpp"
 #include "arduino/Adafruit_USBD_Device.h"
 
 
@@ -34,11 +35,13 @@
 volatile bool g_config_saved_flag = false;
 volatile bool g_in_config_mode = false;
 spin_lock_t *g_config_saved_lock = nullptr;
-static inline void init_config_saved_lock_once() {
+
+void init_config_saved_lock_once() {
 	if (g_config_saved_lock != nullptr) return;
 	uint32_t irq_state = save_and_disable_interrupts();
 	if (g_config_saved_lock == nullptr) {
-		const uint lock_num = 31; // fixed spinlock id for this flag
+		// Use a safe way to claim a lock instead of hardcoding 31
+		int lock_num = spin_lock_claim_unused(true);
 		g_config_saved_lock = spin_lock_init(lock_num);
 	}
 	restore_interrupts(irq_state);
