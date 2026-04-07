@@ -30,8 +30,8 @@ void RemapMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &display
         reboot_firmware();
     }
 
+    */
     uint8_t font_width = instance->font_width;
     uint8_t font_height = instance->font_height;
-    */
-    //display.drawBitmap(0, 0, Bitmap_Remap, 128, 64, 1);
+    display.drawBitmap(0, 0, Bitmap_Remap, 128, 64, 1);
 }
