@@ -232,6 +232,7 @@ void setup1() {
     if(display_backend->CurrentDisplayMode() == DISPLAY_MODE_REMAPPER) {
         FastLED.setBrightness(0);
         FastLED.show();
+        display_backend->SendReport();
     }
 
     /* end display zone */
