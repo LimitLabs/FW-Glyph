@@ -113,23 +113,6 @@ void setup() {
         backend_count = 1;
     } 
 
-    CommunicationBackendId backupBackend = COMMS_BACKEND_UNSPECIFIED;
-    switch(backends[0]->BackendId()) {
-        case COMMS_BACKEND_XINPUT:
-            backupBackend = COMMS_BACKEND_DINPUT;
-            break;
-        //set the other default backups here
-        default:
-            break;
-    }
-    if(backupBackend != COMMS_BACKEND_UNSPECIFIED) {
-        for(size_t i = 0; i < config.communication_backend_configs_count; i++) {
-            if(backupBackend == config.communication_backend_configs[i].backend_id) {
-                watchdog_hw->scratch[0] = i + 1;
-            }
-        }
-    }
-
     main_setup_done = true;
 }
 
@@ -203,7 +186,6 @@ void setup1() {
     input_viewer = &input_display;
 
     //TODO: don't run if display fails init
-    /* display zone */
     // clang-format off
     display_backend = new IntegratedDisplay(
         inputs,
@@ -234,8 +216,6 @@ void setup1() {
         FastLED.show();
         display_backend->SendReport();
     }
-
-    /* end display zone */
 }
 
 void dummyloop() {
