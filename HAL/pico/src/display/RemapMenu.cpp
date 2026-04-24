@@ -26,6 +26,7 @@ void RemapMenu::HandleControls(
 }
 
 void RemapMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &display) {
+    //broken - interferes with updates
     //InputState &inputs = instance->GetInputs(); 
     /*
     if(inputs.mb7) {
