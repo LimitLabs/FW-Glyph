@@ -26,5 +26,16 @@ void RemapMenu::HandleControls(
 }
 
 void RemapMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &display) {
+    //InputState &inputs = instance->GetInputs(); 
+    /*
+    if(inputs.mb7) {
+        watchdog_hw->scratch[0] = 0;
+        watchdog_hw->scratch[1] = 0;
+        reboot_firmware();
+    }
+    */
+
+    uint8_t font_width = instance->font_width;
+    uint8_t font_height = instance->font_height;
     display.drawBitmap(0, 0, Bitmap_Remap, 128, 64, 1);
 }
