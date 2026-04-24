@@ -5,6 +5,7 @@
 #include "reboot.hpp"
 
 #include "comms/IntegratedDisplay.hpp"
+#include "arduino/Adafruit_USBD_Device.h"
 
 RemapMenu::RemapMenu() {}
 
@@ -17,20 +18,13 @@ void RemapMenu::HandleControls(
     const DisplayControls &controls,
     Button button
 ) {
-}
-
-void RemapMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &display) {
-    //broken - interferes with updates
-    //InputState &inputs = instance->GetInputs(); 
-    /*
-    if(inputs.mb7) {
+    if (button == controls.back && !tud_mounted()) {
         watchdog_hw->scratch[0] = 0;
         watchdog_hw->scratch[1] = 0;
         reboot_firmware();
     }
-    */
+}
 
-    uint8_t font_width = instance->font_width;
-    uint8_t font_height = instance->font_height;
+void RemapMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &display) {
     display.drawBitmap(0, 0, Bitmap_Remap, 128, 64, 1);
 }

@@ -237,6 +237,7 @@ void loop1() {
     }
 
     if(display_backend->CurrentDisplayMode() == DISPLAY_MODE_REMAPPER) {
+        display_backend->SendReport();
         return;
     }
 
