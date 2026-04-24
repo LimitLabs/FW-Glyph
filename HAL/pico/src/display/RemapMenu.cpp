@@ -5,7 +5,7 @@
 #include "reboot.hpp"
 
 #include "comms/IntegratedDisplay.hpp"
-#include "arduino/Adafruit_USBD_Device.h"
+#include "comms/ConfiguratorBackend.hpp"
 
 RemapMenu::RemapMenu() {}
 
@@ -18,7 +18,7 @@ void RemapMenu::HandleControls(
     const DisplayControls &controls,
     Button button
 ) {
-    if (button == controls.back && !tud_mounted()) {
+    if (button == controls.back && !configurator_is_connected()) {
         watchdog_hw->scratch[0] = 0;
         watchdog_hw->scratch[1] = 0;
         reboot_firmware();

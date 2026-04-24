@@ -20,6 +20,7 @@
 #include "matrix_definition.hpp"
 #include "reboot.hpp"
 #include "stdlib.hpp"
+#include "comms/ConfiguratorBackend.hpp"
 #include "LEDTemplates.hpp"
 #include "img/update.hpp"
 
@@ -70,7 +71,8 @@ void setup() {
     }
 
     // Check bootsel button hold as early as possible for safety.
-    if (inputs.mb1) {
+    // Skip on watchdog (software) reboots — MB1 may still be held from prior action.
+    if (inputs.mb1 && !watchdog_caused_reboot()) {
         // Show update splash image
         display.drawBitmap(0, 0, Bitmap_Update, 128, 64, 1);
         display.display();
@@ -237,7 +239,30 @@ void loop1() {
     }
 
     if(display_backend->CurrentDisplayMode() == DISPLAY_MODE_REMAPPER) {
+        matrix_input.UpdateInputs(inputs);
         display_backend->SendReport();
+
+        if (!configurator_is_connected()) {
+            CRGB mb1_color = CRGB::White;
+            for (size_t i = 0; i < config.rgb_configs_count; i++) {
+                for (size_t j = 0; j < config.rgb_configs[i].button_colors_count; j++) {
+                    if (config.rgb_configs[i].button_colors[j].button == BTN_MB1) {
+                        mb1_color = config.rgb_configs[i].button_colors[j].color;
+                        i = config.rgb_configs_count;
+                        break;
+                    }
+                }
+            }
+            FastLED.clear();
+            FastLED.leds()[0] = mb1_color;
+            FastLED.leds()[1] = mb1_color;
+            FastLED.setBrightness(config.rgb_brightness);
+            FastLED.show();
+        } else {
+            FastLED.setBrightness(0);
+            FastLED.show();
+        }
+
         return;
     }
 
