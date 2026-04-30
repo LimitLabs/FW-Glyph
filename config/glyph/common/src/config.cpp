@@ -118,6 +118,8 @@ void setup() {
     main_setup_done = true;
 }
 
+extern IntegratedDisplay *display_backend;
+
 void loop() {
     if(backends[0] == nullptr) return;
     select_mode(backends, backend_count, config);
@@ -128,6 +130,33 @@ void loop() {
 
     if (current_kb_mode != nullptr) {
         current_kb_mode->SendReport(backends[0]->GetInputs());
+    }
+
+    if (display_backend != nullptr &&
+        display_backend->CurrentDisplayMode() == DISPLAY_MODE_REMAPPER &&
+        !configurator_is_connected()) {
+        matrix_input.UpdateInputs(inputs);
+        if (inputs.mb1) {
+            watchdog_hw->scratch[0] = 0;
+            watchdog_hw->scratch[1] = 0;
+            reboot_firmware();
+        }
+
+        CRGB mb1_color = CRGB::White;
+        for (size_t i = 0; i < config.rgb_configs_count; i++) {
+            for (size_t j = 0; j < config.rgb_configs[i].button_colors_count; j++) {
+                if (config.rgb_configs[i].button_colors[j].button == BTN_MB1) {
+                    mb1_color = config.rgb_configs[i].button_colors[j].color;
+                    i = config.rgb_configs_count;
+                    break;
+                }
+            }
+        }
+        FastLED.clear();
+        FastLED.leds()[0] = mb1_color;
+        FastLED.leds()[1] = mb1_color;
+        FastLED.setBrightness(config.rgb_brightness);
+        FastLED.show();
     }
 }
 
@@ -239,30 +268,6 @@ void loop1() {
     }
 
     if(display_backend->CurrentDisplayMode() == DISPLAY_MODE_REMAPPER) {
-        matrix_input.UpdateInputs(inputs);
-        display_backend->SendReport();
-
-        if (!configurator_is_connected()) {
-            CRGB mb1_color = CRGB::White;
-            for (size_t i = 0; i < config.rgb_configs_count; i++) {
-                for (size_t j = 0; j < config.rgb_configs[i].button_colors_count; j++) {
-                    if (config.rgb_configs[i].button_colors[j].button == BTN_MB1) {
-                        mb1_color = config.rgb_configs[i].button_colors[j].color;
-                        i = config.rgb_configs_count;
-                        break;
-                    }
-                }
-            }
-            FastLED.clear();
-            FastLED.leds()[0] = mb1_color;
-            FastLED.leds()[1] = mb1_color;
-            FastLED.setBrightness(config.rgb_brightness);
-            FastLED.show();
-        } else {
-            FastLED.setBrightness(0);
-            FastLED.show();
-        }
-
         return;
     }
 
