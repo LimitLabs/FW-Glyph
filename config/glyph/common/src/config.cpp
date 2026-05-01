@@ -20,6 +20,7 @@
 #include "matrix_definition.hpp"
 #include "reboot.hpp"
 #include "stdlib.hpp"
+#include "comms/ConfiguratorBackend.hpp"
 #include "LEDTemplates.hpp"
 #include "img/update.hpp"
 
@@ -116,6 +117,8 @@ void setup() {
     main_setup_done = true;
 }
 
+IntegratedDisplay *display_backend = nullptr;
+
 void loop() {
     if(backends[0] == nullptr) return;
     select_mode(backends, backend_count, config);
@@ -127,10 +130,18 @@ void loop() {
     if (current_kb_mode != nullptr) {
         current_kb_mode->SendReport(backends[0]->GetInputs());
     }
-}
 
-/* Second core handles OLED display */
-IntegratedDisplay *display_backend = nullptr;
+    if (display_backend != nullptr &&
+        display_backend->CurrentDisplayMode() == DISPLAY_MODE_REMAPPER &&
+        !configurator_is_connected()) {
+        matrix_input.UpdateInputs(inputs);
+        if (inputs.mb7) {
+            watchdog_hw->scratch[0] = 0;
+            watchdog_hw->scratch[1] = 0;
+            reboot_firmware();
+        }
+    }
+}
 
 RgbBrightnessMenu rgb_brightness_menu(config);
 

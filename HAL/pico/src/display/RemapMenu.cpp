@@ -5,6 +5,7 @@
 #include "reboot.hpp"
 
 #include "comms/IntegratedDisplay.hpp"
+#include "comms/ConfiguratorBackend.hpp"
 
 RemapMenu::RemapMenu() {}
 
@@ -17,6 +18,11 @@ void RemapMenu::HandleControls(
     const DisplayControls &controls,
     Button button
 ) {
+    if (button == controls.back && !configurator_is_connected()) {
+        watchdog_hw->scratch[0] = 0;
+        watchdog_hw->scratch[1] = 0;
+        reboot_firmware();
+    }
 }
 
 void RemapMenu::UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &display) {

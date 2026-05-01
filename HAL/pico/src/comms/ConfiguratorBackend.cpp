@@ -26,6 +26,12 @@
 #include <pb_decode.h>
 #include <pb_encode.h>
 
+volatile uint32_t configurator_last_activity_ms = 0;
+
+bool configurator_is_connected() {
+    return (millis() - configurator_last_activity_ms) < 1000;
+}
+
 ConfiguratorBackend::ConfiguratorBackend(
     InputState &inputs,
     InputSource **input_sources,
@@ -55,6 +61,8 @@ void ConfiguratorBackend::SendReport() {
         return;
     }
 
+    configurator_last_activity_ms = millis();
+
     Command command = (Command)data;
     switch (command) {
         case CMD_GET_DEVICE_INFO:
@@ -78,6 +86,7 @@ void ConfiguratorBackend::SendReport() {
             break;
     }
 
+    configurator_last_activity_ms = millis();
     SkipToNextPacket();
 }
 
