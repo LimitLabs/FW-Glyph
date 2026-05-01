@@ -71,8 +71,7 @@ void setup() {
     }
 
     // Check bootsel button hold as early as possible for safety.
-    // Skip on watchdog (software) reboots — MB1 may still be held from prior action.
-    if (inputs.mb1 && !watchdog_caused_reboot()) {
+    if (inputs.mb1) {
         // Show update splash image
         display.drawBitmap(0, 0, Bitmap_Update, 128, 64, 1);
         display.display();
@@ -118,7 +117,7 @@ void setup() {
     main_setup_done = true;
 }
 
-extern IntegratedDisplay *display_backend;
+IntegratedDisplay *display_backend = nullptr;
 
 void loop() {
     if(backends[0] == nullptr) return;
@@ -136,32 +135,13 @@ void loop() {
         display_backend->CurrentDisplayMode() == DISPLAY_MODE_REMAPPER &&
         !configurator_is_connected()) {
         matrix_input.UpdateInputs(inputs);
-        if (inputs.mb1) {
+        if (inputs.mb7) {
             watchdog_hw->scratch[0] = 0;
             watchdog_hw->scratch[1] = 0;
             reboot_firmware();
         }
-
-        CRGB mb1_color = CRGB::White;
-        for (size_t i = 0; i < config.rgb_configs_count; i++) {
-            for (size_t j = 0; j < config.rgb_configs[i].button_colors_count; j++) {
-                if (config.rgb_configs[i].button_colors[j].button == BTN_MB1) {
-                    mb1_color = config.rgb_configs[i].button_colors[j].color;
-                    i = config.rgb_configs_count;
-                    break;
-                }
-            }
-        }
-        FastLED.clear();
-        FastLED.leds()[0] = mb1_color;
-        FastLED.leds()[1] = mb1_color;
-        FastLED.setBrightness(config.rgb_brightness);
-        FastLED.show();
     }
 }
-
-/* Second core handles OLED display */
-IntegratedDisplay *display_backend = nullptr;
 
 RgbBrightnessMenu rgb_brightness_menu(config);
 
