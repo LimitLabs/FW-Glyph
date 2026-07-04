@@ -11,4 +11,5 @@ User manual: [Manual](https://cdn.shopify.com/s/files/1/0926/5597/6818/files/Gly
 
 Order today through [Satisfye.com](https://www.satisfye.com/collections/glyph), our manufacturing and logistics partner for Glyph.
 
+---
 This project is licensed under the GNU GPL Version 3 - see the [LICENSE](LICENSE) file for details
