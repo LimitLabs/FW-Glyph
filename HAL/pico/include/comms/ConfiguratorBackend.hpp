@@ -24,6 +24,9 @@
 
 #include <config.pb.h>
 
+extern volatile uint32_t configurator_last_activity_ms;
+bool configurator_is_connected();
+
 class ConfiguratorBackend : public CommunicationBackend {
   public:
     ConfiguratorBackend(
