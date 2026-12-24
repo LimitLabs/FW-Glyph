@@ -83,6 +83,10 @@ void CustomControllerMode::UpdateAnalogOutputs(const InputState &inputs, OutputS
         outputs
     );
 
+    // Outputs keep their values between reports, so release the triggers first.
+    outputs.triggerLAnalog = 0;
+    outputs.triggerRAnalog = 0;
+
     const AnalogModifier *modifiers = _custom_mode_config->modifiers;
     for (size_t i = 0; i < _custom_mode_config->modifiers_count; i++) {
         const AnalogModifier &modifier = modifiers[i];
