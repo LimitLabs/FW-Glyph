@@ -76,7 +76,9 @@ size_t initialize_backends(
             detected_backend_id == COMMS_BACKEND_NINTENDO_SWITCH ||
             detected_backend_id == COMMS_BACKEND_CONFIGURATOR) {
             backend_config = usb_backend_config;
-        } else if (!nes_or_snes_held) {
+        } else if (!nes_or_snes_held && (detected_backend_id != COMMS_BACKEND_UNSPECIFIED ||
+                                         backend_config.backend_id == COMMS_BACKEND_UNSPECIFIED)) {
+            // If nothing is found after a restart from the menu, keep what was chosen there.
             backend_config = backend_config_from_id(
                 detected_backend_id,
                 config.communication_backend_configs,
