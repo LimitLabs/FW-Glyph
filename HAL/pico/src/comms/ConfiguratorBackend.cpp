@@ -80,6 +80,9 @@ void ConfiguratorBackend::SendReport() {
             }
             break;
         case CMD_REBOOT_FIRMWARE:
+            // Otherwise the scratch registers from the menu bring us back to config mode.
+            watchdog_hw->scratch[0] = 0;
+            watchdog_hw->scratch[1] = 0;
             reboot_firmware();
             break;
         case CMD_REBOOT_BOOTLOADER:
