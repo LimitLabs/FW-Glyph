@@ -40,8 +40,8 @@ bool Persistence::SaveConfig(Config &config) {
         return false;
     }
 
-    // Open file to store config data in.
-    File config_file = LittleFS.open(config_filename, "w+");
+    // Write to a second file first, so that losing power during a save can't damage the saved config.
+    File config_file = LittleFS.open(temp_config_filename, "w+");
     if (!config_file) {
         return false;
     }
@@ -74,7 +74,15 @@ bool Persistence::SaveConfig(Config &config) {
     // Persist changes.
     config_file.close();
 
-    return true;
+    // Only replace the saved config if the new one was written correctly.
+    config_file = LittleFS.open(temp_config_filename, "r");
+    if (!config_file) {
+        return false;
+    }
+    bool is_valid = CheckSavedConfig(config_file);
+    config_file.close();
+
+    return is_valid && LittleFS.rename(temp_config_filename, config_filename);
 }
 
 bool Persistence::LoadConfig(Config &config) {
