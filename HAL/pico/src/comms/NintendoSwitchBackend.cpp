@@ -146,9 +146,9 @@ void NintendoSwitchBackend::SendReport() {
 
     // Analog outputs
     _report.lx = ClampAxis((_outputs.leftStickX - 128) * 1.25 + 128);
-    _report.ly = ClampAxis(255 - ((_outputs.leftStickY - 128) * 1.25 + 128));
+    _report.ly = ClampAxis(256 - ((_outputs.leftStickY - 128) * 1.25 + 128));
     _report.rx = ClampAxis((_outputs.rightStickX - 128) * 1.25 + 128);
-    _report.ry = ClampAxis(255 - ((_outputs.rightStickY - 128) * 1.25 + 128));
+    _report.ry = ClampAxis(256 - ((_outputs.rightStickY - 128) * 1.25 + 128));
 
     // D-pad Hat Switch
     _report.hat =
