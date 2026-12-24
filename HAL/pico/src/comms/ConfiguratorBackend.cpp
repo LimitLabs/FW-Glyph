@@ -283,6 +283,8 @@ bool ConfiguratorBackend::HandleSetConfig() {
     }
 
     WritePacket(CMD_SUCCESS, nullptr, 0);
+    // The caller restarts before the main loop would send this.
+    _base_stream.flush();
     return true;
 }
 
