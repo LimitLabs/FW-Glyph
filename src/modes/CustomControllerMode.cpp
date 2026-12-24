@@ -102,7 +102,7 @@ void CustomControllerMode::UpdateAnalogOutputs(const InputState &inputs, OutputS
             int8_t sign = 0;
             switch (modifier.combination_mode) {
                 case COMBINATION_MODE_OVERRIDE:
-                    sign = SIGNUM(outputs.*axis);
+                    sign = SIGNUM(outputs.*axis - ANALOG_STICK_NEUTRAL);
                     outputs.*axis = ANALOG_STICK_NEUTRAL +
                                     _custom_mode_config->stick_range * modifier.multiplier * sign;
                     break;
