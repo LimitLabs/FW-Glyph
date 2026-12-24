@@ -111,6 +111,11 @@ CommunicationBackendId NintendoSwitchBackend::BackendId() {
     return COMMS_BACKEND_NINTENDO_SWITCH;
 }
 
+// Sticks past about 80% tilt don't fit in 8 bits after scaling, and would wrap to the other side.
+static uint8_t ClampAxis(double value) {
+    return constrain(value, 0, 255);
+}
+
 void NintendoSwitchBackend::SendReport() {
     ScanInputs(InputScanSpeed::SLOW);
     ScanInputs(InputScanSpeed::MEDIUM);
@@ -140,10 +145,10 @@ void NintendoSwitchBackend::SendReport() {
     _report.capture = _outputs.capture;
 
     // Analog outputs
-    _report.lx = (_outputs.leftStickX - 128) * 1.25 + 128;
-    _report.ly = 255 - ((_outputs.leftStickY - 128) * 1.25 + 128);
-    _report.rx = (_outputs.rightStickX - 128) * 1.25 + 128;
-    _report.ry = 255 - ((_outputs.rightStickY - 128) * 1.25 + 128);
+    _report.lx = ClampAxis((_outputs.leftStickX - 128) * 1.25 + 128);
+    _report.ly = ClampAxis(255 - ((_outputs.leftStickY - 128) * 1.25 + 128));
+    _report.rx = ClampAxis((_outputs.rightStickX - 128) * 1.25 + 128);
+    _report.ry = ClampAxis(255 - ((_outputs.rightStickY - 128) * 1.25 + 128));
 
     // D-pad Hat Switch
     _report.hat =
