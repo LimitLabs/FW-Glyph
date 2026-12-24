@@ -46,8 +46,14 @@ size_t initialize_backends(
 
     bool failed_to_detect = false;
 
+    /* NES and SNES never send anything over USB, so those button holds only count when no USB host is
+     * found. Otherwise a button pressed while plugging into a PC freezes the Glyph. */
+    bool nes_or_snes_held = backend_config.backend_id == COMMS_BACKEND_NES ||
+                            backend_config.backend_id == COMMS_BACKEND_SNES;
+
     /* If no match found for button hold, use console/USB detection to select backend instead. */
-    if (backend_config.backend_id == COMMS_BACKEND_UNSPECIFIED || watchdog_caused_reboot()) {
+    if (backend_config.backend_id == COMMS_BACKEND_UNSPECIFIED || nes_or_snes_held ||
+        watchdog_caused_reboot()) {
         /* Must check default USB backend here and initialize it before console detection, so that
          * we can respond correctly to device descriptor requests from host. */
         CommunicationBackendConfig usb_backend_config;
@@ -70,14 +76,14 @@ size_t initialize_backends(
             detected_backend_id == COMMS_BACKEND_NINTENDO_SWITCH ||
             detected_backend_id == COMMS_BACKEND_CONFIGURATOR) {
             backend_config = usb_backend_config;
-        } else {
+        } else if (!nes_or_snes_held) {
             backend_config = backend_config_from_id(
                 detected_backend_id,
                 config.communication_backend_configs,
                 config.communication_backend_configs_count
             );
         }
-        if(detected_backend_id == COMMS_BACKEND_UNSPECIFIED) {
+        if(detected_backend_id == COMMS_BACKEND_UNSPECIFIED && !nes_or_snes_held) {
             failed_to_detect = true;
         }
     }     
