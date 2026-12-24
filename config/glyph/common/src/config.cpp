@@ -55,6 +55,19 @@ Adafruit_SSD1306 display(128, 64, &OLED_WIRE_INSTANCE);
 bool failed_detection = false;
 bool main_setup_done = false;
 
+/* The configurator website and older firmware save C-down (RT2) alone as the hold for config mode,
+ * so this has to be corrected on every start, not only in the defaults. */
+void require_menu_button_for_configurator(Config &config) {
+    for (size_t i = 0; i < config.communication_backend_configs_count; i++) {
+        CommunicationBackendConfig &backend_config = config.communication_backend_configs[i];
+        if (backend_config.backend_id == COMMS_BACKEND_CONFIGURATOR &&
+            backend_config.activation_binding_count == 1 &&
+            backend_config.activation_binding[0] == BTN_RT2) {
+            backend_config.activation_binding[1] = BTN_MB4;
+            backend_config.activation_binding_count = 2;
+        }
+    }
+}
 
 void setup() {
     // Create GPIO input source and use it to read button states for checking button holds.
@@ -92,6 +105,7 @@ void setup() {
     if (!persistence.LoadConfig(config)) {
         persistence.SaveConfig(config);
     }
+    require_menu_button_for_configurator(config);
 
     // Create array of input sources to be used.
     backend_count = initialize_backends(

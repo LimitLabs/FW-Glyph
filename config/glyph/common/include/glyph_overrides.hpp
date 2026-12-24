@@ -654,8 +654,8 @@ const Config default_config = {
         },
         CommunicationBackendConfig {
             .backend_id = COMMS_BACKEND_CONFIGURATOR,
-            .activation_binding_count = 1,
-            .activation_binding = { BTN_RT2 },
+            .activation_binding_count = 2,
+            .activation_binding = { BTN_RT2, BTN_MB4 },
         }
     },
     .keyboard_modes_count = 1,
