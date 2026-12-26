@@ -24,7 +24,8 @@ CustomKeyboardMode keyboard_mode;
 CustomControllerMode custom_mode;
 Smash64 s64_mode;
 
-uint64_t mode_activation_masks[10];
+// Must fit all game modes: max_count of Config.game_mode_configs in HayBox-proto's config.options.
+uint64_t mode_activation_masks[30];
 
 size_t current_mode_index = SIZE_MAX;
 

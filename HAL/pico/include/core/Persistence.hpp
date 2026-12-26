@@ -40,6 +40,7 @@ class Persistence {
 
   private:
     static constexpr char config_filename[] = "config.bin";
+    static constexpr char temp_config_filename[] = "config.tmp";
 
     bool CheckSavedConfig(File &config_file);
 };

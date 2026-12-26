@@ -1,10 +1,13 @@
 import subprocess
+import sys
 
 Import("env")
 
 
 def before_build():
-    subprocess.run(["git", "config", "--global", "core.longpaths", "true"])
+    # Only Windows needs this, so leave the user's global git settings alone elsewhere.
+    if sys.platform == "win32":
+        subprocess.run(["git", "config", "--global", "core.longpaths", "true"])
 
     c_hash = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     proc = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True)

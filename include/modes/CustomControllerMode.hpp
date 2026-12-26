@@ -16,8 +16,9 @@ class CustomControllerMode : public ControllerMode {
     void UpdateAnalogOutputs(const InputState &inputs, OutputState &outputs, CommunicationBackendId backend_id);
   private:
     const CustomModeConfig *_custom_mode_config;
-    uint64_t _modifier_button_masks[10];
-    uint64_t _button_combo_mappings_masks[5];
+    uint64_t _modifier_button_masks[sizeof(CustomModeConfig::modifiers) / sizeof(AnalogModifier)];
+    uint64_t _button_combo_mappings_masks
+        [sizeof(CustomModeConfig::button_combo_mappings) / sizeof(ButtonComboMapping)];
     uint64_t _buttons_to_ignore = 0;
     uint64_t _filtered_buttons = 0;
 

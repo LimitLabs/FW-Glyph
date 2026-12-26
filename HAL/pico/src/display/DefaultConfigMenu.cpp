@@ -18,12 +18,21 @@ DefaultConfigMenu::DefaultConfigMenu(
     MenuPage::MenuItem *usb_backend_options =
         new MenuPage::MenuItem[config.communication_backend_configs_count];
 
+    // No mode is set in config mode, or if the default profile can't be used with this backend.
+    InputMode *current_mode = _backends[0]->CurrentGameMode();
+    bool is_keyboard_mode = current_mode != nullptr && current_mode->GetConfig() != nullptr &&
+                            current_mode->GetConfig()->keyboard_mode_config != 0;
+
     size_t usb_backend_options_count = 0;
     for (size_t i = 0; i < config.communication_backend_configs_count; i++) {
         CommunicationBackendConfig &backend_config = config.communication_backend_configs[i];
         MenuPage::MenuItem &current_option = usb_backend_options[usb_backend_options_count];
 
-        if (backend_config.backend_id != COMMS_BACKEND_XINPUT &&
+        if (is_keyboard_mode) {
+            if(backend_config.backend_id != COMMS_BACKEND_DINPUT) {
+                continue;
+            }
+        } else if (backend_config.backend_id != COMMS_BACKEND_XINPUT &&
             backend_config.backend_id != COMMS_BACKEND_DINPUT &&
             backend_config.backend_id != COMMS_BACKEND_NINTENDO_SWITCH) {
             continue;
@@ -275,11 +284,23 @@ void DefaultConfigMenu::SetDefaultMode(
         return;
     }
 
+    uint8_t forced_backend_index = 0;
+    //dinput is the only valid usb backend for keyboard modes
+    if(config.game_mode_configs[mode_config_index].keyboard_mode_config != 0) {
+        //find dinput backend
+        for(size_t i = 0; i < config.communication_backend_configs_count; i++) {
+            if(config.communication_backend_configs[i].backend_id == COMMS_BACKEND_DINPUT) {
+                forced_backend_index = i + 1;
+                break;
+            }
+        }
+    }
+
     tud_disconnect();
     //only required in xinput mode...for now
     delay(500);
 
-    watchdog_hw->scratch[0] = 0;
+    watchdog_hw->scratch[0] = forced_backend_index;
     watchdog_hw->scratch[1] = mode_config_index + 1;
     delay(30);
     reboot_firmware();

@@ -32,6 +32,9 @@ void CustomControllerMode::UpdateDigitalOutputs(const InputState &inputs, Output
         return;
     }
 
+    // Outputs keep their values between reports, so release all buttons first.
+    outputs.buttons = 0;
+
     // First check for button combo -> single output mappings, and lock out the normal function of
     // the buttons in any buttons combos that are activated.
     _buttons_to_ignore = 0;
@@ -49,11 +52,10 @@ void CustomControllerMode::UpdateDigitalOutputs(const InputState &inputs, Output
 
     for (size_t output = 0; output < _custom_mode_config->digital_button_mappings_count; output++) {
         Button input = _custom_mode_config->digital_button_mappings[output];
-        set_output(
-            outputs.buttons,
-            (DigitalOutput)(output + 1),
-            get_button(_filtered_buttons, input)
-        );
+        // Only ever press here, so that an output pressed by a button combo stays pressed.
+        if (get_button(_filtered_buttons, input)) {
+            set_output(outputs.buttons, (DigitalOutput)(output + 1), true);
+        }
     }
 
     if (inputs.nunchuk_connected) {
@@ -83,6 +85,10 @@ void CustomControllerMode::UpdateAnalogOutputs(const InputState &inputs, OutputS
         outputs
     );
 
+    // Outputs keep their values between reports, so release the triggers first.
+    outputs.triggerLAnalog = 0;
+    outputs.triggerRAnalog = 0;
+
     const AnalogModifier *modifiers = _custom_mode_config->modifiers;
     for (size_t i = 0; i < _custom_mode_config->modifiers_count; i++) {
         const AnalogModifier &modifier = modifiers[i];
@@ -98,7 +104,7 @@ void CustomControllerMode::UpdateAnalogOutputs(const InputState &inputs, OutputS
             int8_t sign = 0;
             switch (modifier.combination_mode) {
                 case COMBINATION_MODE_OVERRIDE:
-                    sign = SIGNUM(outputs.*axis);
+                    sign = SIGNUM(outputs.*axis - ANALOG_STICK_NEUTRAL);
                     outputs.*axis = ANALOG_STICK_NEUTRAL +
                                     _custom_mode_config->stick_range * modifier.multiplier * sign;
                     break;

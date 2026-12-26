@@ -14,8 +14,13 @@ class RgbBrightnessMenu : public DisplayMode {
     );
     void UpdateDisplay(IntegratedDisplay *instance, Adafruit_GFX &display);
 
+    // The menu runs on the second core. Call this from the first one, which does all the saves.
+    void SaveIfRequested();
+
   private:
     Config &_config;
+    bool _changed = false;
+    volatile bool _save_requested = false;
 };
 
 #endif

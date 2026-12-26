@@ -3,6 +3,7 @@
 #include "config/glyph/common/include/display/Font4x7Fixed.h"
 
 #include "comms/IntegratedDisplay.hpp"
+#include "core/Persistence.hpp"
 
 RgbBrightnessMenu::RgbBrightnessMenu(Config &config) : _config(config) {}
 
@@ -45,11 +46,24 @@ void RgbBrightnessMenu::HandleControls(
     if (button == controls.down) {
         if(_config.rgb_brightness == 255) return;
         _config.rgb_brightness = RGBBackendRange(RGBuiRange(_config.rgb_brightness) + 1);
+        _changed = true;
     } else if (button == controls.up) {
         if(_config.rgb_brightness == 0) return;
         _config.rgb_brightness = RGBBackendRange(RGBuiRange(_config.rgb_brightness) - 1);
+        _changed = true;
     } else if (button == controls.back) {
+        if (_changed) {
+            _changed = false;
+            _save_requested = true;
+        }
         instance->SetDisplayMode(DISPLAY_MODE_CONFIG);
+    }
+}
+
+void RgbBrightnessMenu::SaveIfRequested() {
+    if (_save_requested) {
+        _save_requested = false;
+        persistence.SaveConfig(_config);
     }
 }
 

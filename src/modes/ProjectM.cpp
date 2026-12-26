@@ -41,11 +41,9 @@ void ProjectM::UpdateDigitalOutputs(const InputState &inputs, OutputState &outpu
     outputs.select = inputs.mb6;
     outputs.home = inputs.mb5;
     outputs.capture = inputs.mb4;
-    /*
-    outputs.leftStickClick = inputs.mb3;
-    outputs.rightStickClick = inputs.mb2;
-    outputs.buttonL = inputs.rf9;
-    */
+    outputs.buttonL = inputs.lt5;
+    outputs.leftStickClick = inputs.lt3;
+    outputs.rightStickClick = inputs.lt4;
     outputs.dpadUp = 0;
     outputs.dpadDown = 0;
     outputs.dpadLeft = 0;

@@ -80,6 +80,9 @@ void ConfiguratorBackend::SendReport() {
             }
             break;
         case CMD_REBOOT_FIRMWARE:
+            // Otherwise the scratch registers from the menu bring us back to config mode.
+            watchdog_hw->scratch[0] = 0;
+            watchdog_hw->scratch[1] = 0;
             reboot_firmware();
             break;
         case CMD_REBOOT_BOOTLOADER:
@@ -283,6 +286,8 @@ bool ConfiguratorBackend::HandleSetConfig() {
     }
 
     WritePacket(CMD_SUCCESS, nullptr, 0);
+    // The caller restarts before the main loop would send this.
+    _base_stream.flush();
     return true;
 }
 
