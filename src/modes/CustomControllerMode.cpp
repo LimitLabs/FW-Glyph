@@ -32,6 +32,9 @@ void CustomControllerMode::UpdateDigitalOutputs(const InputState &inputs, Output
         return;
     }
 
+    // Outputs keep their values between reports, so release all buttons first.
+    outputs.buttons = 0;
+
     // First check for button combo -> single output mappings, and lock out the normal function of
     // the buttons in any buttons combos that are activated.
     _buttons_to_ignore = 0;
@@ -49,11 +52,10 @@ void CustomControllerMode::UpdateDigitalOutputs(const InputState &inputs, Output
 
     for (size_t output = 0; output < _custom_mode_config->digital_button_mappings_count; output++) {
         Button input = _custom_mode_config->digital_button_mappings[output];
-        set_output(
-            outputs.buttons,
-            (DigitalOutput)(output + 1),
-            get_button(_filtered_buttons, input)
-        );
+        // Only ever press here, so that an output pressed by a button combo stays pressed.
+        if (get_button(_filtered_buttons, input)) {
+            set_output(outputs.buttons, (DigitalOutput)(output + 1), true);
+        }
     }
 
     if (inputs.nunchuk_connected) {
