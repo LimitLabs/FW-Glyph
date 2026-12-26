@@ -46,8 +46,8 @@ size_t initialize_backends(
 
     bool failed_to_detect = false;
 
-    /* NES and SNES never send anything over USB, so those button holds only count when no USB host is
-     * found. Otherwise a button pressed while plugging into a PC freezes the Glyph. */
+    /* NES and SNES never send anything over USB, so those button holds only count when no USB host,
+     * GameCube or N64 is found. Otherwise a button pressed while plugging in freezes the Glyph. */
     bool nes_or_snes_held = backend_config.backend_id == COMMS_BACKEND_NES ||
                             backend_config.backend_id == COMMS_BACKEND_SNES;
 
@@ -70,6 +70,12 @@ size_t initialize_backends(
         CommunicationBackendId detected_backend_id = COMMS_BACKEND_UNSPECIFIED;
 
         detected_backend_id = detect_console(pinout);
+
+        // The same buttons can be held while plugging into a GameCube or N64.
+        if (detected_backend_id == COMMS_BACKEND_GAMECUBE ||
+            detected_backend_id == COMMS_BACKEND_N64) {
+            nes_or_snes_held = false;
+        }
 
         if (detected_backend_id == COMMS_BACKEND_XINPUT || 
             detected_backend_id == COMMS_BACKEND_DINPUT ||
