@@ -133,6 +133,8 @@ void setup() {
 
 IntegratedDisplay *display_backend = nullptr;
 
+RgbBrightnessMenu rgb_brightness_menu(config);
+
 void loop() {
     if(backends[0] == nullptr) return;
     select_mode(backends, backend_count, config);
@@ -145,6 +147,8 @@ void loop() {
         current_kb_mode->SendReport(backends[0]->GetInputs());
     }
 
+    rgb_brightness_menu.SaveIfRequested();
+
     if (display_backend != nullptr &&
         display_backend->CurrentDisplayMode() == DISPLAY_MODE_REMAPPER &&
         !configurator_is_connected()) {
@@ -156,8 +160,6 @@ void loop() {
         }
     }
 }
-
-RgbBrightnessMenu rgb_brightness_menu(config);
 
 InputDisplay *input_viewer = nullptr;
 
